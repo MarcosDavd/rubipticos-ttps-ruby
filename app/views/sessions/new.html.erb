@@ -1,11 +1,43 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
+<main class="min-vh-100 bg-dark text-light d-flex align-items-center py-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+        <header class="text-center mb-4">
+          <p class="text-warning fw-bold text-uppercase small mb-2">RUBIPTICOS</p>
+          <h1 class="display-6 fw-bold">Entra al misterio</h1>
+          <p class="text-white-50">Inicia sesion para continuar.</p>
+        </header>
 
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <%= form.submit "Sign in" %>
-<% end %>
-<br>
+        <div class="card bg-dark text-light border-secondary shadow-lg">
+          <div class="card-body p-4 p-md-5">
+            <% if flash[:alert].present? %>
+              <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+            <% end %>
 
-<%= link_to "Forgot password?", new_password_path %>
+            <% if flash[:notice].present? %>
+              <div class="alert alert-success" role="alert"><%= flash[:notice] %></div>
+            <% end %>
+
+            <%= form_with url: session_path do |form| %>
+              <div class="mb-3">
+                <%= form.label :email, "Correo electrónico", class: "form-label" %>
+                <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", class: "form-control form-control-lg bg-dark text-light border-secondary" %>
+              </div>
+
+              <div class="mb-3">
+                <%= form.label :password, "Contraseña", class: "form-label" %>
+                <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "form-control form-control-lg bg-dark text-light border-secondary" %>
+              </div>
+
+              <%= form.submit "Iniciar sesión", class: "btn btn-warning btn-lg w-100 mt-2" %>
+            <% end %>
+
+            <div class="text-center mt-4">
+              <%= link_to "Olvidaste tu contrasena?", new_password_path, class: "link-light link-underline-opacity-50" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

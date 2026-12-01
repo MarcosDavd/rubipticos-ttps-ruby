@@ -1,0 +1,58 @@
+<main class="min-vh-100 bg-dark text-light py-5">
+  <div class="container">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <p class="text-warning text-uppercase small fw-semibold mb-2">Administracion</p>
+        <h1 class="display-6 fw-bold mb-0">Usuarios</h1>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= link_to "Volver al inicio", root_path, class: "btn btn-outline-light" %>
+        <%= link_to "Crear usuario", new_admin_user_path, class: "btn btn-warning" %>
+      </div>
+    </header>
+
+    <% if flash[:notice].present? %>
+      <div class="alert alert-success" role="alert"><%= flash[:notice] %></div>
+    <% end %>
+
+    <% if flash[:alert].present? %>
+      <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+    <% end %>
+
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Correo electronico</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @users.each do |user| %>
+            <tr>
+              <td><%= user.email %></td>
+              <td><%= user.admin? ? "Administrador" : "Editor de puntaje" %></td>
+              <td>
+                <span class="badge <%= user.active? ? "text-bg-success" : "text-bg-secondary" %>">
+                  <%= user.active? ? "Activo" : "Desactivado" %>
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <%= link_to "Editar", edit_admin_user_path(user), class: "btn btn-sm btn-outline-light" %>
+
+                  <% if user.active? && user != Current.user %>
+                    <%= button_to "Desactivar", deactivate_admin_user_path(user), method: :patch, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Desactivar este usuario?" } } %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>

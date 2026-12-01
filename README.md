@@ -50,3 +50,8 @@ El proyecto queda en http://localhost:3000
  - git commit -m "refactor: refactorice las peticiones htpp de usuarios"
  - git commit -m "chore: cree el .gitignore o actualice la version de un dependencia"
 ```
+
+## Administrador inicial
+
+En desarrollo y test, crear el archivo `.env` con la informacion que hay en `.env.example` con valores propios.
+Antes de ejecutar `db:setup` o `bin/rails admin:create`, completa `ADMIN_PASSWORD` en `.env`.

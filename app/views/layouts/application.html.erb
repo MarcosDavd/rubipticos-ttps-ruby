@@ -23,10 +23,16 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="d-flex flex-column min-vh-100">
-  <%= render "shared/navbar" %>
-  <main class="container py-4 flex-grow-1">
-    <%= yield %>
-  </main>
-</body>
+    <% admin_page = controller_path.start_with?("admin/") %>
+  <% login_page = controller_name == "sessions" && action_name == "new" %>
+  <% dark_page = admin_page || login_page %>
+
+  <body class="d-flex flex-column min-vh-100 <%= 'bg-dark text-light' if dark_page %>">
+    <% unless dark_page %>
+      <%= render "shared/navbar" %>
+    <% end %>
+    <main class="container py-4 flex-grow-1">
+      <%= yield %>
+    </main>
+  </body>
 </html>
