@@ -9,17 +9,29 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create with valid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "password" }
+    post session_path, params: { email: @user.email, password: "password" }
 
     assert_redirected_to root_path
     assert cookies[:session_id]
   end
 
   test "create with invalid credentials" do
-    post session_path, params: { email_address: @user.email_address, password: "wrong" }
+    post session_path, params: { email: @user.email, password: "wrong" }
 
     assert_redirected_to new_session_path
     assert_nil cookies[:session_id]
+  end
+
+  test "expires an existing session after the user is deactivated" do
+    sign_in_as(@user)
+    @user.update!(active: false)
+
+    assert_difference -> { @user.sessions.count }, -1 do
+      get root_path
+    end
+
+    assert_redirected_to new_session_path
+    assert_empty cookies[:session_id]
   end
 
   test "destroy" do
@@ -29,5 +41,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id]
+  end
+
+  test "does not create a session for an inactive user" do
+    @user.update!(active: false)
+
+    post session_path, params: { email: @user.email, password: "password" }
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
   end
 end

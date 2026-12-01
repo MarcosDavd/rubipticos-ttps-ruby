@@ -1,0 +1,18 @@
+es:
+  activerecord:
+    attributes:
+      user:
+        email: "Correo electronico"
+        password: "Contrasena"
+        password_confirmation: "Confirmacion de contrasena"
+        role: "Rol"
+        active: "Estado"
+  errors:
+    format: "%{attribute}: %{message}"
+    messages:
+      blank: "es obligatorio"
+      taken: "ya esta registrado"
+      confirmation: "no coincide"
+      too_long: "no puede superar los %{count} caracteres"
+      inclusion: "no es valido"
+      invalid: "no es valido"

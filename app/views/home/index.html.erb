@@ -1,0 +1,49 @@
+<main class="min-vh-100 bg-dark text-light">
+  <nav class="container d-flex justify-content-between align-items-center py-4">
+    <span class="fs-4 fw-bold text-warning">RUBIPTICOS</span>
+    <%= button_to "Cerrar sesion", session_path, method: :delete, class: "btn btn-outline-light" %>
+  </nav>
+
+  <section class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <p class="text-warning text-uppercase small fw-semibold mb-3">
+          El arte de pensar distinto
+        </p>
+
+        <h1 class="display-3 fw-bold">
+          Cada pista esconde un misterio.
+        </h1>
+
+        <p class="lead text-white-50 mt-4">
+          Explora el mundo de los acertijos cripticos y descubre lo que se oculta detras de cada palabra.
+        </p>
+
+        <span class="badge rounded-pill text-bg-warning mt-2">
+          Proximamente: retos para descifrar
+        </span>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card bg-dark text-light border-secondary shadow-lg">
+          <div class="card-body p-4 p-md-5">
+            <i class="bi bi-eye text-warning fs-1" aria-hidden="true"></i>
+
+            <h2 class="h3 mt-4">Mira mas alla de las palabras</h2>
+
+            <p class="text-white-50">
+              Observa la pista, encuentra el patron y descubre el mensaje oculto.
+            </p>
+
+            <hr class="border-secondary my-4">
+
+            <div class="d-flex align-items-center gap-3">
+              <span class="badge rounded-pill text-bg-warning">01</span>
+              <span>Una pista. Muchas posibilidades.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

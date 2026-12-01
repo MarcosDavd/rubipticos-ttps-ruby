@@ -2,13 +2,13 @@ module Authentication
   extend ActiveSupport::Concern
 
   included do
-    before_action :require_authentication
+    before_action :authenticate_user!
     helper_method :authenticated?
   end
 
   class_methods do
     def allow_unauthenticated_access(**options)
-      skip_before_action :require_authentication, **options
+      skip_before_action :authenticate_user!, **options
     end
   end
 
@@ -17,12 +17,28 @@ module Authentication
       resume_session
     end
 
-    def require_authentication
+    def authenticate_user!
       resume_session || request_authentication
+    end
+
+    def require_admin!
+      return if Current.user&.admin?
+
+      redirect_to root_path, alert: "No tenes permisos para acceder a esta seccion."
+    end
+
+    def require_score_editor_or_admin!
+      return if Current.user&.score_editor? || Current.user&.admin?
+
+      redirect_to root_path, alert: "No tenes permisos para acceder a esta seccion."
     end
 
     def resume_session
       Current.session ||= find_session_by_cookie
+      return Current.session if Current.user&.active?
+
+      terminate_session if Current.session
+      nil
     end
 
     def find_session_by_cookie
@@ -47,6 +63,7 @@ module Authentication
 
     def terminate_session
       Current.session.destroy
+      Current.session = nil
       cookies.delete(:session_id)
     end
 end

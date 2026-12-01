@@ -54,6 +54,9 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  #permite que Rails lea .env local en desarrollo y pruebas
+  gem "dotenv-rails"
 end
 
 group :development do
