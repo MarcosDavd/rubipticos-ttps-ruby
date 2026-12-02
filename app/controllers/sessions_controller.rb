@@ -5,16 +5,20 @@ class SessionsController < ApplicationController
   def new
   end
 
-  def create
-    user = User.authenticate_by(params.permit(:email, :password))
+def create
+  user = User.authenticate_by(params.permit(:email, :password))
 
-    if user&.active?
-      start_new_session_for user
-      redirect_to after_authentication_url
-    else
-      redirect_to new_session_path, alert: "No se pudo iniciar sesion. Revisa tus datos o contacta a un administrador"
-    end
+  if user.nil?
+    flash.now[:alert] = "Email o contraseña incorrectos."
+    render :new, status: :unprocessable_entity
+  elsif !user.active?
+    flash.now[:alert] = "Tu cuenta se encuentra desactivada. Contactá a un administrador."
+    render :new, status: :unprocessable_entity
+  else
+    start_new_session_for user
+    redirect_to after_authentication_url
   end
+end
 
   def destroy
     terminate_session

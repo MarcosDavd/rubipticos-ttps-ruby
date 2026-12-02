@@ -15,12 +15,13 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert cookies[:session_id]
   end
 
-  test "create with invalid credentials" do
-    post session_path, params: { email: @user.email, password: "wrong" }
+test "create with invalid credentials" do
+  post session_path, params: { email: @user.email, password: "wrong" }
 
-    assert_redirected_to new_session_path
-    assert_nil cookies[:session_id]
-  end
+  assert_response :unprocessable_entity
+  assert_match "Email o contraseña incorrectos.", response.body
+  assert_nil cookies[:session_id]
+end
 
   test "expires an existing session after the user is deactivated" do
     sign_in_as(@user)
@@ -43,12 +44,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_empty cookies[:session_id]
   end
 
-  test "does not create a session for an inactive user" do
-    @user.update!(active: false)
+test "does not create a session for an inactive user" do
+  @user.update!(active: false)
 
-    post session_path, params: { email: @user.email, password: "password" }
+  post session_path, params: { email: @user.email, password: "password" }
 
-    assert_redirected_to new_session_path
-    assert_nil cookies[:session_id]
-  end
+  assert_response :unprocessable_entity
+  assert_select "nav", false
+  assert_match "Tu cuenta se encuentra desactivada. Contactá a un administrador.", response.body
+  assert_nil cookies[:session_id]
+end
 end

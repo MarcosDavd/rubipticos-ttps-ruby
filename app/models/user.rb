@@ -9,4 +9,6 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: { case_sensitive: false }
 
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+
+  validates :password, length: { minimum: 6 }, if: -> { password.present? }
 end

@@ -20,20 +20,70 @@
 
             <%= form_with url: session_path do |form| %>
               <div class="mb-3">
-                <%= form.label :email, "Correo electrónico", class: "form-label" %>
-                <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", class: "form-control form-control-lg bg-dark text-light border-secondary" %>
+                <%= form.label(
+                  :email,
+                  "Correo electrónico",
+                  for: "session_email",
+                  class: "form-label"
+                ) %>
+                <%= form.email_field(
+                  :email,
+                  id: "session_email",
+                  required: true,
+                  autofocus: true,
+                  autocomplete: "username",
+                  class: "form-control form-control-lg bg-dark text-light border-secondary",
+                  data: { email_feedback: "session_email_feedback" },
+                  aria: { describedby: "session_email_feedback" }
+                ) %>
+                <p
+                  id="session_email_feedback"
+                  class="form-text text-danger d-none"
+                  aria-live="polite"
+                ></p>
               </div>
 
               <div class="mb-3">
-                <%= form.label :password, "Contraseña", class: "form-label" %>
-                <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "form-control form-control-lg bg-dark text-light border-secondary" %>
+                <%= form.label(
+                  :password,
+                  "Contraseña",
+                  for: "session_password",
+                  class: "form-label"
+                ) %>
+                <div class="input-group">
+                  <%= form.password_field(
+                    :password,
+                    id: "session_password",
+                    required: true,
+                    autocomplete: "current-password",
+                    maxlength: 72,
+                    class: "form-control form-control-lg bg-dark text-light border-secondary"
+                  ) %>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-toggle-password="session_password"
+                    aria-label="Mostrar contraseña"
+                    aria-pressed="false"
+                  >
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
-
-              <%= form.submit "Iniciar sesión", class: "btn btn-warning btn-lg w-100 mt-2" %>
+              <%= form.submit(
+                "Iniciar sesión",
+                id: "session_submit",
+                disabled: true,
+                class: "btn btn-warning btn-lg w-100 mt-2"
+              ) %>
             <% end %>
 
             <div class="text-center mt-4">
-              <%= link_to "Olvidaste tu contrasena?", new_password_path, class: "link-light link-underline-opacity-50" %>
+              <%= link_to(
+                "Olvidaste tu contrasena?",
+                new_password_path,
+                class: "link-light link-underline-opacity-50"
+              ) %>
             </div>
           </div>
         </div>
