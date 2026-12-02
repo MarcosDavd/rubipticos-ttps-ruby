@@ -1,4 +1,3 @@
-# app/services/answer_normalizer.rb
 class AnswerNormalizer
   # Conserva la Ñ/ñ por separado de la N/n, al tiempo que eliminas las tildes de las demás vocales.
   ACCENT_MAP = {
