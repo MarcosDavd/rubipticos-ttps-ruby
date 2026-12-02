@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :synchronizations, dependent: :restrict_with_error
 
   enum :role, { admin: "admin", score_editor: "score_editor" }
 

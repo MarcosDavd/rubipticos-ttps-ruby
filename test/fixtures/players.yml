@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: elDAvo
+  token: token_uno
+  blocked: false
+  current_streak: 1
+  best_streak: 1
+  last_played_on: 2026-12-02
+
+two:
+  name: davoxx
+  token: token_dos
+  blocked: false
+  current_streak: 1
+  best_streak: 1
+  last_played_on: 2026-12-02

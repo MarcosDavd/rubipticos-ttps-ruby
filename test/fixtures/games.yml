@@ -1,0 +1,20 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  player: one
+  cryptic: toro
+  status: solved
+  started_at: 2026-12-02 16:00:00
+  finished_at: 2026-12-02 16:00:45
+  attempts_count: 1
+  hints_used: 0
+  duration_seconds: 45
+  points: 105
+
+two:
+  player: two
+  cryptic: camisa
+  status: in_progress
+  started_at: 2026-12-02 16:10:00
+  attempts_count: 2
+  hints_used: 1

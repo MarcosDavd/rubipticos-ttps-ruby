@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+facil:
+  code: facil
+  name: Fácil
+  multiplier: 1
+  reference_seconds: 60
+
+medio:
+  code: medio
+  name: Medio
+  multiplier: 2
+  reference_seconds: 180
