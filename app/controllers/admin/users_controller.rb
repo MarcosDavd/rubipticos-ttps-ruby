@@ -1,7 +1,7 @@
 module Admin
   class UsersController < ApplicationController
     before_action :require_admin!
-    before_action :set_user, only: %i[edit update deactivate]
+    before_action :set_user, only: %i[edit update activate deactivate]
 
     def index
       @users = User.order(:email)
@@ -24,16 +24,26 @@ module Admin
     def edit
     end
 
-    def update
-      if self_demoting?
-        @user.errors.add(:role, "No podes reducir tu propio rol.")
-        render :edit, status: :unprocessable_entity
-      elsif @user.update(user_params)
-        redirect_to admin_users_path, notice: "Usuario actualizado correctamente."
-      else
-        render :edit, status: :unprocessable_entity
-      end
-    end
+def update
+  if self_demoting?
+    @user.errors.add(:role, "No podes reducir tu propio rol.")
+    render :edit, status: :unprocessable_entity
+    return
+  end
+
+  @user.assign_attributes(user_params)
+
+  unless @user.has_changes_to_save?
+    redirect_to admin_users_path, notice: "No se realizaron cambios."
+    return
+  end
+
+  if @user.save
+    redirect_to admin_users_path, notice: "Usuario actualizado correctamente."
+  else
+    render :edit, status: :unprocessable_entity
+  end
+end
 
     def deactivate
       if @user == Current.user
@@ -42,6 +52,14 @@ module Admin
         redirect_to admin_users_path, notice: "Usuario desactivado correctamente."
       else
         redirect_to admin_users_path, alert: "No se pudo desactivar el usuario."
+      end
+    end
+
+    def activate
+      if @user.update(active: true)
+        redirect_to admin_users_path, notice: "Usuario activado correctamente."
+      else
+        redirect_to admin_users_path, alert: "No se pudo activar el usuario."
       end
     end
 

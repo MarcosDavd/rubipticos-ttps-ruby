@@ -72,4 +72,31 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_users_path
     assert_not user.reload.active?
   end
+
+  test "admin can activate another user" do
+    sign_in_as(@admin)
+    user = users(:two)
+    user.update!(active: false)
+
+    patch activate_admin_user_path(user)
+
+    assert_redirected_to admin_users_path
+    assert user.reload.active?
+  end
+    test "shows a neutral message when the user is submitted unchanged" do
+    sign_in_as(@admin)
+    user = users(:two)
+
+    patch admin_user_path(user), params: {
+      user: {
+        email: user.email,
+        role: user.role,
+        password: "",
+        password_confirmation: ""
+      }
+    }
+
+    assert_redirected_to admin_users_path
+    assert_equal "No se realizaron cambios.", flash[:notice]
+  end
 end

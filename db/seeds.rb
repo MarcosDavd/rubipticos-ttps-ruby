@@ -1,1 +1,4 @@
 AdminUserProvisioner.call
+CrypticTypeProvisioner.call
+DifficultyProvisioner.call
+SettingProvisioner.call

@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+success:
+  user: one
+  version: "2026-10-19.1"
+  status: success
+  created_count: 34
+  rejections: []
+
+failed:
+  status: failed
+  rejections: []
+  error_message: execution expired

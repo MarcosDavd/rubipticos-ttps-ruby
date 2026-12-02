@@ -1,19 +1,37 @@
 <main class="min-vh-100 bg-dark text-light py-5">
   <div class="container">
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <header
+      class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
+    >
       <div>
         <p class="text-warning text-uppercase small fw-semibold mb-2">Administracion</p>
         <h1 class="display-6 fw-bold mb-0">Usuarios</h1>
       </div>
 
       <div class="d-flex gap-2">
-        <%= link_to "Volver al inicio", root_path, class: "btn btn-outline-light" %>
-        <%= link_to "Crear usuario", new_admin_user_path, class: "btn btn-warning" %>
+        <%= link_to(
+          "Volver al inicio",
+          root_path,
+          class: "btn btn-outline-light"
+        ) %>
+        <%= link_to(
+          "Crear usuario",
+          new_admin_user_path,
+          class: "btn btn-warning"
+        ) %>
       </div>
     </header>
 
     <% if flash[:notice].present? %>
-      <div class="alert alert-success" role="alert"><%= flash[:notice] %></div>
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <%= flash[:notice] %>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+          aria-label="Cerrar"
+        ></button>
+      </div>
     <% end %>
 
     <% if flash[:alert].present? %>
@@ -36,16 +54,30 @@
               <td><%= user.email %></td>
               <td><%= user.admin? ? "Administrador" : "Editor de puntaje" %></td>
               <td>
-                <span class="badge <%= user.active? ? "text-bg-success" : "text-bg-secondary" %>">
+                <span
+                  class="badge <%= user.active? ? "text-bg-success" : "text-bg-secondary" %>"
+                >
                   <%= user.active? ? "Activo" : "Desactivado" %>
                 </span>
               </td>
               <td>
                 <div class="d-flex gap-2">
-                  <%= link_to "Editar", edit_admin_user_path(user), class: "btn btn-sm btn-outline-light" %>
+                  <%= link_to(
+                    "Editar",
+                    edit_admin_user_path(user),
+                    class: "btn btn-sm btn-outline-light"
+                  ) %>
 
-                  <% if user.active? && user != Current.user %>
-                    <%= button_to "Desactivar", deactivate_admin_user_path(user), method: :patch, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Desactivar este usuario?" } } %>
+                  <% if user != Current.user %>
+                    <%= button_tag(
+                      user.active? ? "Desactivar" : "Activar",
+                      type: "button",
+                      class: "btn btn-sm #{user.active? ? 'btn-outline-danger' : 'btn-outline-success'}",
+                      data: {
+                        bs_toggle: "modal",
+                        bs_target: "#user-status-modal-#{user.id}"
+                      }
+                    ) %>
                   <% end %>
                 </div>
               </td>
@@ -54,5 +86,98 @@
         </tbody>
       </table>
     </div>
+    <% @users.each do |user| %>
+      <% next if user == Current.user %>
+
+      <% is_active = user.active? %>
+      <% action_label = is_active ? "Desactivar" : "Activar" %>
+      <%
+        action_path = is_active ? deactivate_admin_user_path(user) : activate_admin_user_path(user)
+      %>
+      <% confirm_class = is_active ? "btn-danger" : "btn-success" %>
+
+      <div
+        class="modal fade"
+        id="user-status-modal-<%= user.id %>"
+        tabindex="-1"
+        aria-labelledby="user-status-modal-label-<%= user.id %>"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered">
+          <div
+            class="modal-content bg-dark text-light border border-secondary rounded-4 shadow-lg"
+          >
+            <div class="modal-header border-secondary pb-0">
+              <div class="d-flex align-items-center gap-3">
+                <span
+                  class="rounded-circle p-3 d-inline-flex align-items-center justify-content-center <%= is_active ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' %>"
+                >
+                  <i
+                    class="bi <%= is_active ? 'bi-person-x-fill' : 'bi-person-check-fill' %> fs-4"
+                    aria-hidden="true"
+                  ></i>
+                </span>
+
+                <div>
+                  <p
+                    class="small text-uppercase text-secondary fw-semibold mb-1"
+                  >
+                    Confirmación
+                  </p>
+                  <h2
+                    class="modal-title fs-5"
+                    id="user-status-modal-label-<%= user.id %>"
+                  >
+                    ¿<%= action_label %> este usuario?
+                  </h2>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="btn-close btn-close-white ms-auto"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar"
+              ></button>
+            </div>
+
+            <div class="modal-body pt-4">
+              <div class="small text-secondary mb-2">Cuenta seleccionada</div>
+
+              <div
+                class="d-flex align-items-center gap-3 rounded-3 border border-secondary bg-black bg-opacity-25 p-3"
+              >
+                <i
+                  class="bi bi-envelope-fill text-warning fs-5"
+                  aria-hidden="true"
+                ></i>
+                <span class="fw-semibold text-break"><%= user.email %></span>
+              </div>
+
+              <p class="text-secondary small mt-3 mb-0">
+                Confirmá el cambio de estado para esta cuenta.
+              </p>
+            </div>
+
+            <div class="modal-footer border-secondary">
+              <button
+                type="button"
+                class="btn btn-outline-light"
+                data-bs-dismiss="modal"
+              >
+                Cancelar
+              </button>
+
+              <%= button_to(
+                "Sí, #{action_label.downcase}",
+                action_path,
+                method: :patch,
+                class: "btn #{confirm_class} px-4"
+              ) %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
   </div>
 </main>

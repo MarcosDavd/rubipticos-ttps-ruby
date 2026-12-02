@@ -24,7 +24,7 @@
   </head>
 
     <% admin_page = controller_path.start_with?("admin/") %>
-  <% login_page = controller_name == "sessions" && action_name == "new" %>
+  <% login_page = controller_name == "sessions" && %w[new create].include?(action_name) %>
   <% dark_page = admin_page || login_page %>
 
   <body class="d-flex flex-column min-vh-100 <%= 'bg-dark text-light' if dark_page %>">

@@ -55,3 +55,11 @@ El proyecto queda en http://localhost:3000
 
 En desarrollo y test, crear el archivo `.env` con la informacion que hay en `.env.example` con valores propios.
 Antes de ejecutar `db:setup` o `bin/rails admin:create`, completa `ADMIN_PASSWORD` en `.env`.
+
+## Gestión de usuarios
+
+- Inicio de sesión: `/session/new`
+- Listado de usuarios: `/admin/users` (solo administradores)
+- Alta de usuario: `/admin/users/new` (solo administradores)
+- Edición: `/admin/users/:id/edit` (solo administradores).
+- Desactivación lógica: `PATCH /admin/users/:id/deactivate` (solo administradores).

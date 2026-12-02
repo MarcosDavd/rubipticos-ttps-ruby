@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+today:
+  day: 2026-12-02
+  cryptic: toro
+
+yesterday:
+  day: 2026-12-01
+  cryptic: camisa
