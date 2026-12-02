@@ -1,0 +1,25 @@
+toro:
+  source_id: cr-test-001
+  clue: Pato rosado esconde un animal de las corridas
+  enumeration: (4)
+  answer: TORO
+  definitions: ["un animal de las corridas"]
+  indicators: ["esconde"]
+  material: ["Pato rosado"]
+  cryptic_type: two        
+  difficulty: facil
+  explanation: paTO ROsado, TORO.
+  author: Cátedra
+
+camisa:
+  source_id: cr-test-002
+  clue: Mi metido en el hogar da una prenda
+  enumeration: (6)
+  answer: CAMISA
+  definitions: ["una prenda"]
+  indicators: ["metido en"]
+  material: ["Mi", "el hogar"]
+  cryptic_type: one   
+  difficulty: medio     
+  explanation: MI dentro de CASA = CAMISA.
+  author: Cátedra
