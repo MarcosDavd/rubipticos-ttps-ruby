@@ -1,8 +1,115 @@
-<% if @top_cryptic %>
-  <p>
-    Más jugado (últimos <%= @days %> días):
-    <strong><%= @top_cryptic.clue %></strong> (<%= @top_cryptic_plays %> partidas)
-  </p>
-<% else %>
-  <p>No hubo partidas registradas en los últimos <%= @days %> días.</p>
-<% end %>
+<section class="stats-dashboard">
+  <header class="stats-header">
+    <div>
+      <h1 class="h2 mb-1">Estadísticas</h1>
+    </div>
+
+    <%= form_with url: stats_path, method: :get, local: true, class: "stats-filters",
+                  data: { controller: "date-range" } do |f| %>
+      <div class="stats-filter-field">
+        <%= f.label :from, "Desde", class: "form-label" %>
+        <%= f.date_field :from, value: @from, class: "form-control",
+                         data: { date_range_target: "from", action: "input->date-range#update" } %>
+      </div>
+      <div class="stats-filter-field">
+        <%= f.label :to, "Hasta", class: "form-label" %>
+        <%= f.date_field :to, value: @to, min: @from, class: "form-control",
+                         data: { date_range_target: "to" } %>
+      </div>
+      <div class="stats-filter-field stats-player-filter">
+        <%= f.label :player_id, "Jugador", class: "form-label" %>
+        <%= f.select :player_id,
+                     options_from_collection_for_select(@players, :id, :name, @selected_player&.id),
+                     { include_blank: "Seleccionar jugador" },
+                     class: "form-select" %>
+      </div>
+      <div class="stats-filter-actions">
+        <%= f.submit "Aplicar", class: "btn btn-primary" %>
+        <%= link_to "Limpiar", stats_path, class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </header>
+
+  <div class="stats-grid">
+    <section class="stats-card" aria-labelledby="registrations-title">
+      <div class="stats-card-heading">
+        <h2 id="registrations-title" class="h5 mb-1">Usuarios registrados</h2>
+        <strong class="stats-total"><%= @registered_users %></strong>
+      </div>
+
+      <% if @registrations_by_month.any? %>
+        <canvas
+          width="600"
+          height="260"
+          role="img"
+          aria-label="Usuarios registrados por mes"
+          data-controller="registration-chart"
+          data-registration-chart-labels-value="<%= @registrations_by_month.keys.to_json %>"
+          data-registration-chart-counts-value="<%= @registrations_by_month.values.to_json %>">
+          Gráfico de usuarios registrados por mes.
+        </canvas>
+      <% else %>
+        <p class="stats-empty">No existen usuarios.</p>
+      <% end %>
+    </section>
+
+    <section class="stats-card" aria-labelledby="top-cryptics-title">
+      <div class="stats-card-heading">
+        <div>
+          <h2 id="top-cryptics-title" class="h5 mb-1">Los 3 crípticos más jugados</h2>
+        </div>
+      </div>
+
+      <% if @top_cryptics.any? %>
+        <ol class="stats-ranking">
+          <% @top_cryptics.each_with_index do |(cryptic, count), index| %>
+            <% bar_width = (count * 100.0 / @max_cryptic_count).round(2) %>
+            <li class="stats-ranking-item">
+              <div class="stats-ranking-label">
+                <span class="stats-rank"><%= index + 1 %></span>
+                <span class="stats-clue"><%= cryptic.clue %></span>
+                <strong><%= count %></strong>
+              </div>
+              <div class="stats-ranking-track">
+                <span style="width: <%= bar_width %>%"></span>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="stats-empty">No hay resultados.</p>
+      <% end %>
+    </section>
+
+    <section class="stats-card stats-player-card" aria-labelledby="player-stats-title">
+      <div class="stats-card-heading">
+        <div>
+          <h2 id="player-stats-title" class="h5 mb-1">Crípticos resueltos del jugador</h2>
+        </div>
+      </div>
+
+      <% if @selected_player && @player_result %>
+        <div class="stats-player-chart">
+          <div class="stats-donut"
+               role="img"
+               aria-label="<%= "#{@player_result[:percentage]}% de crípticos resueltos por #{@selected_player.name}" %>"
+               style="--solved-percent: <%= @player_result[:percentage] %>%">
+            <div class="stats-donut-label">
+              <strong><%= @player_result[:percentage] %>%</strong>
+              <span>resueltos</span>
+            </div>
+          </div>
+          <div>
+            <h3 class="h6"><%= @selected_player.name %></h3>
+            <p class="mb-1">
+              <strong><%= @player_result[:solved_count] %></strong>
+              de <%= @player_result[:total_count] %> crípticos activos
+            </p>
+          </div>
+        </div>
+      <% else %>
+        <p class="stats-empty">Selecciona un jugador.</p>
+      <% end %>
+    </section>
+  </div>
+</section>

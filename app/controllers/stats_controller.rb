@@ -1,12 +1,21 @@
 class StatsController < ApplicationController
     before_action :require_admin!
-    
-    def index
-        @days = (params[:days].presence || 7).to_i
-        result = StatsService.most_played_cryptic_with_count(@days)
-        @top_cryptic, @top_cryptic_plays = result || [nil, 0]
-    end
 
+    def index
+        # Filtros
+        @from = params[:from].presence
+        @to = params[:to].presence
+        @from = @to = nil unless @from.present? && @to.present?
+
+        @registrations_by_month =  StatsService.user_registrations_by_month(@from, @to)
+        @registered_users = @registrations_by_month.values.sum
+        @top_cryptics = StatsService.most_solved_cryptics(@from, @to)
+        @max_cryptic_count = @top_cryptics.map(&:last).max || 0
+        @players = Player.order(:name)
+        @selected_player = @players.find_by(id: params[:player_id])
+        @player_result = StatsService.solved_percentage_for_player(@selected_player, @from, @to)
+
+    end
     private 
 
     def require_admin!

@@ -18,7 +18,7 @@ class SynchronizationSeedProvisioner
     {
       version: "seed-failed-v1",
       status: "failed",
-      error_message: "Error de ejemplo: no se pudo consultar la fuente."
+      error_message: "Error de ejemplo."
     }
   ].freeze
 

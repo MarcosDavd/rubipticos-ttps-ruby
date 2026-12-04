@@ -1,30 +1,76 @@
 class StatsService
-  # Devuelve [Cryptic, count] del más jugado (o nil si no hay partidas)
-  def self.most_played_cryptic_with_count(days)
-    range = days.to_i.days.ago..Time.current
-    counts = Game.where(started_at: range).group(:cryptic_id).count
-    return nil if counts.empty?
+  def self.filter_by_period(scope, column, from, to)
+    return scope if from.blank? || to.blank?
 
-    top_id, top_count = counts.max_by { |_id, count| count }
-    [Cryptic.find_by(id: top_id), top_count]
+    start_date = from.to_date
+    end_date = to.to_date
+    raise ArgumentError, "La fecha desde no puede ser posterior a la fecha hasta" if start_date > end_date
+
+    scope.where(column => start_date.beginning_of_day..end_date.end_of_day)
   end
 
-  # Si querés mantener tu método anterior pero como método de clase:
-  def self.game_most_played_last_x_days(days)
-    range = days.to_i.days.ago..Time.current
-    counts = Game.where(started_at: range).group(:cryptic_id).count
+  def self.user_registrations_by_month(from = nil, to = nil)
+    users = filter_by_period(User.all, :created_at, from, to)
+    counts = users.group("strftime('%Y-%m', users.created_at)").count
+    return {} if counts.empty? && (from.blank? || to.blank?)
+
+    start_month = if from.present? && to.present?
+                    from.to_date.beginning_of_month
+                  else
+                    Date.strptime(counts.keys.first, "%Y-%m").beginning_of_month
+                  end
+
+    end_month = if from.present? && to.present?
+                  to.to_date.beginning_of_month
+                else
+                  Date.strptime(counts.keys.last, "%Y-%m").beginning_of_month
+                end
+
+    monthly_counts = {}
+    month = start_month
+    while month <= end_month
+      label = month.strftime("%Y-%m")
+      monthly_counts[label] = counts.fetch(label, 0)
+      month = month.next_month
+    end
+
+    monthly_counts
+  end
+
+  def self.most_solved_cryptics(from = nil, to = nil)
+    games = Game.where(status: "solved")
+    games = filter_by_period(games, :finished_at, from, to)
+    counts = games.group(:cryptic_id).count
     return [] if counts.empty?
 
-    top_count = counts.values.max
-    counts.select { |_id, count| count == top_count }
-          .filter_map { |id, count| [Cryptic.find_by(id: id)&.clue, count] }
+    top_counts = counts.sort_by { |cryptic_id, count| [-count, cryptic_id] }.first(3)
+    cryptics = Cryptic.where(id: top_counts.map(&:first)).index_by(&:id)
+
+    top_counts.filter_map do |cryptic_id, count|
+      cryptic = cryptics[cryptic_id]
+      [cryptic, count] if cryptic
+    end
   end
 
-  def self.percentage_of_cryptics_solved_by_user(user_id)
-    total_games = Game.where(player_id: user_id).count
-    return 0 if total_games.zero?
+  def self.solved_percentage_for_player(player, from = nil, to = nil)
+    return nil unless player
 
-    solved_games = Game.where(player_id: user_id, status: "completed").count
-    (solved_games.to_f / total_games * 100).round(2)
+    active_cryptics_count = Cryptic.where(active: true).count
+    games = Game.joins(:cryptic)
+                .where(player_id: player.id, status: "solved", cryptics: { active: true })
+    games = filter_by_period(games, :finished_at, from, to)
+    solved_count = games.distinct.count(:cryptic_id)
+
+    percentage = if active_cryptics_count.zero?
+                   0.0
+                 else
+                   (solved_count * 100.0 / active_cryptics_count).round(2)
+                 end
+
+    {
+      solved_count: solved_count,
+      total_count: active_cryptics_count,
+      percentage: percentage
+    }
   end
 end
