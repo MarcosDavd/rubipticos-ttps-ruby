@@ -20,6 +20,10 @@
           <%= link_to "Cómo se juega", como_se_juega_path,
                 class: "nav-link #{'active' if current_page?(como_se_juega_path)}" %>
         </li>
+        <li class="nav-item">
+          <%= link_to "Sincronización", synchronizations_path,
+                class: "nav-link #{'active' if current_page?(synchronizations_path)}" %>
+        </li>
       </ul>
     </div>
   </div>
