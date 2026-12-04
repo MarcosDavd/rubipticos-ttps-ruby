@@ -1,0 +1,128 @@
+<%
+  status_badges = {
+    "success" => ["Exitosa", "text-bg-success"],
+    "unchanged" => ["Sin cambios", "text-bg-secondary"],
+    "failed" => ["Fallida", "text-bg-danger"]
+  }
+%>
+
+<section class="py-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <p class="text-uppercase small fw-semibold text-secondary mb-2">Administración</p>
+      <h1 class="fw-bold mb-1">Sincronización de crípticos</h1>
+      <p class="text-secondary mb-0">Consulta el estado y el historial de sincronización del catálogo.</p>
+    </div>
+
+    <%= button_to "Sincronizar ahora",
+      synchronizations_path,
+      method: :post,
+      class: "btn btn-primary" %>
+  </header>
+
+  <% if flash[:notice].present? %>
+    <div class="alert alert-success" role="status"><%= flash[:notice] %></div>
+  <% end %>
+
+  <% if flash[:alert].present? %>
+    <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+  <% end %>
+
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5 card-title">Catálogo configurado</h2>
+      <p class="mb-0 text-break"><%= @settings.source_url %></p>
+    </div>
+  </section>
+
+  <section class="mb-4" aria-labelledby="latest-sync-heading">
+    <h2 class="h4 mb-3" id="latest-sync-heading">Última sincronización</h2>
+
+    <% if @last_sync %>
+      <% status_label, status_class = status_badges.fetch(@last_sync.status) %>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <p class="mb-1">
+                <strong>Fecha:</strong>
+                <%= @last_sync.created_at.strftime("%d/%m/%Y %H:%M") %>
+              </p>
+              <p class="mb-0">
+                <strong>Versión:</strong>
+                <%= @last_sync.version.presence || "No informada" %>
+              </p>
+            </div>
+            <span class="badge <%= status_class %>"><%= status_label %></span>
+          </div>
+
+          <div class="row g-3">
+            <% [
+              ["Creados", @last_sync.created_count],
+              ["Actualizados", @last_sync.updated_count],
+              ["Desactivados", @last_sync.deactivated_count],
+              ["Rechazados", @last_sync.rejected_count]
+            ].each do |label, count| %>
+              <div class="col-6 col-lg-3">
+                <div class="border rounded p-3 h-100">
+                  <p class="text-secondary small mb-1"><%= label %></p>
+                  <p class="h4 mb-0"><%= count %></p>
+                </div>
+              </div>
+            <% end %>
+          </div>
+
+          <% if @last_sync.error_message.present? %>
+            <div class="alert alert-danger mt-3 mb-0" role="alert">
+              <strong>Detalle del error:</strong>
+              <span class="text-break"><%= @last_sync.error_message %></span>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="alert alert-info mb-0" role="status">
+        Todavía no se realizaron sincronizaciones.
+      </div>
+    <% end %>
+  </section>
+
+  <section aria-labelledby="sync-history-heading">
+    <h2 class="h4 mb-3" id="sync-history-heading">Historial reciente</h2>
+
+    <% if @synchronizations.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Versión</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Creados</th>
+              <th scope="col">Actualizados</th>
+              <th scope="col">Desactivados</th>
+              <th scope="col">Rechazados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @synchronizations.each do |synchronization| %>
+              <% status_label, status_class = status_badges.fetch(synchronization.status) %>
+              <tr>
+                <td><%= synchronization.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+                <td><%= synchronization.version.presence || "—" %></td>
+                <td><span class="badge <%= status_class %>"><%= status_label %></span></td>
+                <td><%= synchronization.created_count %></td>
+                <td><%= synchronization.updated_count %></td>
+                <td><%= synchronization.deactivated_count %></td>
+                <td><%= synchronization.rejected_count %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="text-secondary">El historial aparecerá aquí después de la primera ejecución.</p>
+    <% end %>
+  </section>
+</section>

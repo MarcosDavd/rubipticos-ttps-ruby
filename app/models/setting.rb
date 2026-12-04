@@ -3,6 +3,10 @@ class Setting < ApplicationRecord
                          format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
 
   def self.current
+    #Catálogo completo
     first_or_create!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json")
+    
+    # Cripticos con errores
+    # first_or_create!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics_with_errors.json")
   end
 end

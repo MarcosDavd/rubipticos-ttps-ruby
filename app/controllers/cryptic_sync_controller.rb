@@ -1,0 +1,34 @@
+class CrypticSyncController < ApplicationController
+  before_action :require_admin!
+  
+  def index 
+    @synchronizations = Synchronization.order(created_at: :desc).limit(30)
+    @last_sync = @synchronizations.first
+    @settings = Setting.current
+  end
+
+  def show 
+    @synchronization = Synchronization.find(params[:id])
+  end
+
+  def create
+    @synchronization = CrypticSync::CrypticSyncService.new(user: Current.user).call
+
+    case @synchronization.status
+      when "success"
+        redirect_to @synchronization, notice: "Sincronización completada con éxito."
+      when "unchanged"
+        redirect_to @synchronization, notice: "No se encontraron cambios en el catálogo."
+      when "failed"
+        redirect_to @synchronization, alert: "La sincronización falló. Por favor, revisa los registros para más detalles."
+    end
+  end
+
+  private 
+
+  def require_admin!
+    unless Current.user&.admin?
+      redirect_to root_path, alert: "Acceso restringido a administradores."
+    end
+  end
+end
