@@ -50,11 +50,14 @@ El proyecto queda en http://localhost:3000
  - git commit -m "refactor: refactorice las peticiones htpp de usuarios"
  - git commit -m "chore: cree el .gitignore o actualice la version de un dependencia"
 ```
+## Administrador de prueba (solo desarrollo local)
 
-## Administrador inicial
+Configura estas variables en tu archivo local `.env`:
 
-En desarrollo y test, crear el archivo `.env` con la informacion que hay en `.env.example` con valores propios.
-Antes de ejecutar `db:setup` o `bin/rails admin:create`, completa `ADMIN_PASSWORD` en `.env`.
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=contraseña
+
+En una base local nueva, ejecuta bin/rails db:setup para crear el administrador. Para una base existente sin ese usuario, ejecuta bin/rails admin:create.
 
 ## Gestión de usuarios
 
@@ -63,3 +66,5 @@ Antes de ejecutar `db:setup` o `bin/rails admin:create`, completa `ADMIN_PASSWOR
 - Alta de usuario: `/admin/users/new` (solo administradores)
 - Edición: `/admin/users/:id/edit` (solo administradores).
 - Desactivación lógica: `PATCH /admin/users/:id/deactivate` (solo administradores).
+- Catálogo de crípticos: `/admin/cryptics` (solo administradores; búsqueda, filtros y activar/desactivar).
+- Sincronización del catálogo: /synchronizations (solo administradores) /lauti

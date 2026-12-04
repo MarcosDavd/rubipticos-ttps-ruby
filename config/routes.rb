@@ -12,6 +12,12 @@ Rails.application.routes.draw do
         patch :deactivate
       end
     end
+    resources :cryptics, only: [ :index ] do
+      member do
+        patch :activate
+        patch :deactivate
+      end
+    end
   end
   resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -21,5 +27,4 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
 end
