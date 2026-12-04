@@ -21,10 +21,10 @@ module Authentication
       resume_session || request_authentication
     end
 
-    def require_admin!
+    def require_admin!(message: "No tenes permisos para acceder a esta seccion.")
       return if Current.user&.admin?
 
-      redirect_to root_path, alert: "No tenes permisos para acceder a esta seccion."
+      redirect_to root_path, alert: message
     end
 
     def require_score_editor_or_admin!
