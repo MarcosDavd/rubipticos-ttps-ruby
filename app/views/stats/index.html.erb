@@ -1,0 +1,8 @@
+<% if @top_cryptic %>
+  <p>
+    Más jugado (últimos <%= @days %> días):
+    <strong><%= @top_cryptic.clue %></strong> (<%= @top_cryptic_plays %> partidas)
+  </p>
+<% else %>
+  <p>No hubo partidas registradas en los últimos <%= @days %> días.</p>
+<% end %>

@@ -1,30 +1,17 @@
-# class StatsController < ApplicationController
-#     before_action :require_admin!
-
+class StatsController < ApplicationController
+    before_action :require_admin!
     
-#     def index
-#     # @stats = CrypticSync::CrypticSyncService.new(user: Current.user).call
-#     @statsGameMostPlayed = StatsService.new
-#   end
+    def index
+        @days = (params[:days].presence || 7).to_i
+        result = StatsService.most_played_cryptic_with_count(@days)
+        @top_cryptic, @top_cryptic_plays = result || [nil, 0]
+    end
 
-#   def show
-#     @stat = Stat.find(params[:id])
-#   end
+    private 
 
-#   def new
-#     @stat = Stat.new
-#   end
-
-#   private
-
-#   def stat_params
-#     params.require(:stat).permit(:name, :value)
-#   end
-#     private 
-
-#   def require_admin!
-#     unless Current.user&.admin?
-#       redirect_to root_path, alert: "Acceso restringido a administradores."
-#     end
-#   end
-# end
+    def require_admin!
+        unless Current.user&.admin?
+        redirect_to root_path, alert: "Acceso restringido a administradores."
+        end
+    end
+end
