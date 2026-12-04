@@ -67,4 +67,4 @@ En una base local nueva, ejecuta bin/rails db:setup para crear el administrador.
 - Edición: `/admin/users/:id/edit` (solo administradores).
 - Desactivación lógica: `PATCH /admin/users/:id/deactivate` (solo administradores).
 - Catálogo de crípticos: `/admin/cryptics` (solo administradores; búsqueda, filtros y activar/desactivar).
-- Sincronización del catálogo: /synchronizations (solo administradores) /lauti
+- Sincronización del catálogo: /admin/synchronizations (solo administradores) /lauti

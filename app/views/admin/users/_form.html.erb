@@ -99,7 +99,8 @@
       :role,
       [["Administrador", "admin"], ["Editor de puntaje", "score_editor"]],
       {},
-      class: "form-select bg-dark text-light border-secondary"
+      class: "form-select bg-dark text-light border-secondary",
+      disabled: @user == Current.user
     ) %>
   </div>
 

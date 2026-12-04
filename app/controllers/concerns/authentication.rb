@@ -21,10 +21,12 @@ module Authentication
       resume_session || request_authentication
     end
 
-    def require_admin!(message: "No tenes permisos para acceder a esta seccion.")
+    def require_admin!(message: "Acceso denegado: no sos administrador.")
       return if Current.user&.admin?
 
-      redirect_to root_path, alert: message
+      render "errors/forbidden",
+         status: :forbidden,
+         locals: { message: message }
     end
 
     def require_score_editor_or_admin!

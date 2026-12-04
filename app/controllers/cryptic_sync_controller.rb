@@ -16,11 +16,11 @@ class CrypticSyncController < ApplicationController
 
     case @synchronization.status
     when "success"
-        redirect_to @synchronization, notice: "Sincronización completada con éxito."
+      redirect_to admin_synchronization_path(@synchronization), notice: "Sincronización completada con éxito."
     when "unchanged"
-        redirect_to @synchronization, notice: "No se encontraron cambios en el catálogo."
+      redirect_to admin_synchronization_path(@synchronization), notice: "No se encontraron cambios en el catálogo."
     when "failed"
-        redirect_to @synchronization, alert: "La sincronización falló. Por favor, revisa los registros para más detalles."
+      redirect_to admin_synchronization_path(@synchronization), alert: "La sincronización falló. Por favor, revisa los registros para más detalles."
     end
   end
 end

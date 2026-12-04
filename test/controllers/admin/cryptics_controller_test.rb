@@ -17,7 +17,8 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
 
     get admin_cryptics_path
 
-    assert_redirected_to root_path
+    assert_response :forbidden
+    assert_includes response.body, "Acceso denegado: no sos administrador."
   end
 
   test "admin can view the catalog" do
@@ -98,7 +99,8 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
 
     patch deactivate_admin_cryptic_path(cryptic)
 
-    assert_redirected_to root_path
+    assert_response :forbidden
+    assert_includes response.body, "Acceso denegado: no sos administrador."
     assert cryptic.reload.active?
   end
   test "keeps selected type and difficulty filters" do

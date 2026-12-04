@@ -6,7 +6,7 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "requires authentication to view synchronizations" do
-    get synchronizations_path
+    get admin_synchronizations_path
 
     assert_redirected_to new_session_path
   end
@@ -14,16 +14,16 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
   test "denies synchronization access to a score editor" do
     sign_in_as(users(:two))
 
-    get synchronizations_path
+    get admin_synchronizations_path
 
-    assert_redirected_to root_path
-    assert_equal "Acceso restringido a administradores.", flash[:alert]
+    assert_response :forbidden
+    assert_includes response.body, "Acceso restringido a administradores."
   end
 
   test "admin can view synchronizations" do
     sign_in_as(users(:one))
 
-    get synchronizations_path
+    get admin_synchronizations_path
 
     assert_response :success
   end
@@ -31,8 +31,9 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
   test "score editor cannot trigger synchronization" do
     sign_in_as(users(:two))
 
-    post synchronizations_path
+    post admin_synchronizations_path
 
-    assert_redirected_to root_path
+    assert_response :forbidden
+    assert_includes response.body, "Acceso restringido a administradores."
   end
 end
