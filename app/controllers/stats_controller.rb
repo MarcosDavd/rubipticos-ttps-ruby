@@ -7,7 +7,7 @@ class StatsController < ApplicationController
         @to = params[:to].presence
         @from = @to = nil unless @from.present? && @to.present?
 
-        @registrations_by_month =  StatsService.user_registrations(@from, @to)
+        @registrations_by_month = StatsService.user_registrations_by_month(@from, @to)
         @registered_users = @registrations_by_month.values.sum
         @top_cryptics = StatsService.most_solved_cryptics(@from, @to)
         @max_cryptic_count = @top_cryptics.map(&:last).max || 0

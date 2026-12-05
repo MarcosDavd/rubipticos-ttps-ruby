@@ -2,6 +2,7 @@ class StatsService
 
   def self.filter_by_period(scope, column, from, to)
 
+    # Se aplica este método como filtro para todas las estadisticas, sino devuelve el total.
     return scope if from.blank? || to.blank?
 
     start_date = from.to_date
@@ -13,15 +14,23 @@ class StatsService
 
   end
 
-  def self.user_registrations(from = nil, to = nil)
-
+  def self.user_registrations_by_month(from = nil, to = nil)
     users = filter_by_period(User.all, :created_at, from, to)
-
     counts = users.group("strftime('%Y-%m', users.created_at)").count
 
-    return {} if counts.empty? && (from.blank? || to.blank?)
-    
-    users
+    return counts.sort.to_h if from.blank? || to.blank?
+
+    month = from.to_date.beginning_of_month
+    final_month = to.to_date.beginning_of_month
+    registrations = {}
+
+    while month <= final_month
+      month_key = month.strftime("%Y-%m")
+      registrations[month_key] = counts.fetch(month_key, 0)
+      month = month.next_month
+    end
+
+    registrations
   end
 
   def self.most_solved_cryptics(from = nil, to = nil)
@@ -52,8 +61,10 @@ class StatsService
 
     solved_count = games.distinct.count(:cryptic_id)
 
-    percentage = if active_cryptics_count.zero?0.0
-                 else (solved_count * 100.0 / active_cryptics_count).round(2)
+    percentage = if active_cryptics_count.zero?
+                   0.0
+                 else
+                   (solved_count * 100.0 / active_cryptics_count).round(2)
                  end
 
     {
