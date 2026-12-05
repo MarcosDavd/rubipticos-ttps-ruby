@@ -69,10 +69,14 @@
               <td>
                 <% if cryptic.active? %>
                   <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic),
-                    method: :patch, class: "btn btn-sm btn-outline-danger" %>
+                    method: :patch,
+                    params: @filter_params,
+                    class: "btn btn-sm btn-outline-danger" %>
                 <% else %>
                   <%= button_to "Activar", activate_admin_cryptic_path(cryptic),
-                    method: :patch, class: "btn btn-sm btn-outline-success" %>
+                      method: :patch,
+                      params: @filter_params,
+                      class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </td>
             </tr>

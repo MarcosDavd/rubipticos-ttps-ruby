@@ -51,7 +51,34 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "cr-test-001"
     assert_not_includes response.body, "cr-test-002"
   end
+  test "preserves filters when deactivating a cryptic" do
+  sign_in_as(@admin)
+  cryptic = cryptics(:toro)
+  cryptic.update!(active: true)
 
+  filters = {
+    q: cryptic.source_id,
+    active: "true",
+    cryptic_type_id: cryptic.cryptic_type_id,
+    difficulty_id: cryptic.difficulty_id,
+    page: "1"
+  }
+
+  get admin_cryptics_path, params: filters
+
+  assert_select "form[action=?]", deactivate_admin_cryptic_path(cryptic) do
+    assert_select "input[name='q'][value=?]", filters[:q]
+    assert_select "input[name='active'][value='true']"
+    assert_select "input[name='cryptic_type_id'][value=?]", filters[:cryptic_type_id].to_s
+    assert_select "input[name='difficulty_id'][value=?]", filters[:difficulty_id].to_s
+    assert_select "input[name='page'][value='1']"
+  end
+
+  patch deactivate_admin_cryptic_path(cryptic), params: filters
+
+  assert_redirected_to admin_cryptics_path(filters)
+  assert_not cryptic.reload.active?
+end
   test "filters by cryptic type" do
     sign_in_as(@admin)
 
