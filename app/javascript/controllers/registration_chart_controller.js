@@ -18,7 +18,7 @@ export default class extends Controller {
         datasets: [{
           label: "Usuarios registrados",
           data: this.countsValue,
-          borderColor: "#9b2638",
+          borderColor: "#75c7ff",
           borderWidth: 2,
           pointRadius: 0,
           pointHoverRadius: 4,
