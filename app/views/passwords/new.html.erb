@@ -1,8 +1,39 @@
-<h1>Olvidaste tu contraseña?</h1>
+<div class="row justify-content-center py-5">
+  <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+    <header class="text-center mb-4">
+      <p class="text-warning fw-bold text-uppercase small mb-2">RUBIPTICOS</p>
+      <h1 class="h2 fw-bold">Recuperar contraseña</h1>
+      <p class="text-white-50">
+        Si existe una cuenta con ese correo, te enviaremos instrucciones para restablecerla.
+      </p>
+    </header>
 
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
+    <section class="card bg-dark text-light border-secondary shadow-lg">
+      <div class="card-body p-4 p-md-5">
+        <% if flash[:alert].present? %>
+          <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+        <% end %>
 
-<%= form_with url: passwords_path do |form| %>
-  <%= form.email_field :email, required: true, autofocus: true, autocomplete: "username", placeholder: "Ingresa tu correo electornico", value: params[:email] %><br>
-  <%= form.submit "Enviar instrucciones para restablecer la contraseña" %>
-<% end %>
+        <%= form_with url: passwords_path do |form| %>
+          <div class="mb-3">
+            <%= form.label :email, "Correo electrónico", class: "form-label" %>
+            <%= form.email_field :email,
+              required: true,
+              autofocus: true,
+              autocomplete: "email",
+              value: params[:email],
+              class: "form-control form-control-lg bg-dark text-light border-secondary" %>
+          </div>
+
+          <%= form.submit "Enviar instrucciones",
+            class: "btn btn-warning btn-lg w-100" %>
+        <% end %>
+
+        <div class="text-center mt-4">
+          <%= link_to "Volver al inicio de sesión", new_session_path,
+            class: "link-light link-underline-opacity-50" %>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

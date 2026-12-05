@@ -32,6 +32,11 @@
             class: "nav-link #{'active' if current_page?(como_se_juega_path)}"
           ) %>
         </li>
+            <% if authenticated? && Current.user&.admin? %>
+          <li class="nav-item">
+            <%= link_to "Panel administrativo", admin_cryptics_path, class: "nav-link" %>
+          </li>
+        <% end %>
       </ul>
     </div>
   </div>
