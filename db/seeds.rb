@@ -2,3 +2,7 @@ AdminUserProvisioner.call
 CrypticTypeProvisioner.call
 DifficultyProvisioner.call
 SettingProvisioner.call
+CrypticSeedProvisioner.call
+SynchronizationSeedProvisioner.call
+StatsDemoSeedProvisioner.call
+
