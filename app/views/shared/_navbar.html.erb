@@ -32,15 +32,6 @@
             class: "nav-link #{'active' if current_page?(como_se_juega_path)}"
           ) %>
         </li>
-        <% if authenticated? && Current.user&.admin? %>
-          <li class="nav-item">
-            <%= link_to(
-              "Sincronización",
-              admin_synchronizations_path,
-              class: "nav-link #{'active' if current_page?(admin_synchronizations_path)}"
-            ) %>
-          </li>
-        <% end %>
       </ul>
     </div>
   </div>

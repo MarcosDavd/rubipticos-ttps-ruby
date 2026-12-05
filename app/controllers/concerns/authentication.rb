@@ -53,6 +53,8 @@ module Authentication
     end
 
     def after_authentication_url
+      return admin_cryptics_path if Current.user&.admin?
+
       session.delete(:return_to_after_authenticating) || home_url
     end
 

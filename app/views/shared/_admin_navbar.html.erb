@@ -1,0 +1,25 @@
+<nav class="navbar navbar-expand-md bg-dark border-bottom border-secondary">
+  <div class="container">
+    <span class="navbar-brand text-light fw-bold">Panel administrativo</span>
+
+    <% if Current.user&.admin? %>
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <%= link_to "Crípticos", admin_cryptics_path, class: "nav-link text-light" %>
+        </li>
+        <li class="nav-item">
+          <%= link_to "Sincronización", admin_synchronizations_path, class: "nav-link text-light" %>
+        </li>
+        <li class="nav-item">
+          <%= link_to "Usuarios", admin_users_path, class: "nav-link text-light" %>
+        </li>
+      </ul>
+    <% end %>
+
+    <div class="d-flex gap-2">
+      <%= link_to "Ir al sitio público", root_path, class: "btn btn-outline-light" %>
+      <%= button_to "Cerrar sesión", session_path,
+        method: :delete, class: "btn btn-warning" %>
+    </div>
+  </div>
+</nav>
