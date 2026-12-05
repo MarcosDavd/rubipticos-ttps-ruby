@@ -24,3 +24,215 @@
   background-color: #212529;
   border-color: #495057;
 }
+.stats-dashboard {
+  --stats-accent: #3787c8;
+  --stats-muted: #e8eef3;
+  color: #233044;
+}
+
+.stats-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.stats-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.stats-filter-field {
+  min-width: 9.5rem;
+}
+
+.stats-filter-field .form-label {
+  margin-bottom: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.stats-player-filter {
+  min-width: 12rem;
+}
+
+.stats-filter-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stats-card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #e3e9ee;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 1rem rgb(35 48 68 / 5%);
+}
+
+.stats-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stats-total {
+  color: var(--stats-accent);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.stats-ranking {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-ranking-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.stats-rank {
+  display: inline-flex;
+  flex: 0 0 1.5rem;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #edf5fb;
+  color: var(--stats-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stats-clue {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.stats-ranking-track {
+  height: 0.55rem;
+  margin-left: 2.1rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--stats-muted);
+}
+
+.stats-ranking-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--stats-accent);
+}
+
+.stats-player-card {
+  grid-column: 1 / -1;
+}
+
+.stats-player-chart {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 12rem;
+}
+
+.stats-donut {
+  display: grid;
+  flex: 0 0 10rem;
+  place-items: center;
+  width: 10rem;
+  height: 10rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--stats-accent) 0% var(--solved-percent),
+    var(--stats-muted) var(--solved-percent) 100%
+  );
+}
+
+.stats-donut::before {
+  grid-area: 1 / 1;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.stats-donut-label {
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stats-donut-label strong {
+  font-size: 1.5rem;
+}
+
+.stats-donut-label span {
+  color: #667487;
+  font-size: 0.8rem;
+}
+
+.stats-empty {
+  display: grid;
+  min-height: 8rem;
+  place-items: center;
+  margin: 0;
+  color: #667487;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .stats-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .stats-filters {
+    width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-player-card {
+    grid-column: auto;
+  }
+
+  .stats-filter-field,
+  .stats-player-filter {
+    flex: 1 1 9rem;
+  }
+
+  .stats-filter-actions {
+    width: 100%;
+  }
+
+  .stats-player-chart {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}

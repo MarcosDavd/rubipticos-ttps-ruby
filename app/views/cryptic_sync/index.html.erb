@@ -9,9 +9,7 @@
 <section class="py-4">
   <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-      <p class="text-uppercase small fw-semibold text-secondary mb-2">Administración</p>
       <h1 class="fw-bold mb-1">Sincronización de crípticos</h1>
-      <p class="text-secondary mb-0">Consulta el estado y el historial de sincronización del catálogo.</p>
     </div>
 
     <%= button_to "Sincronizar ahora",
@@ -27,13 +25,6 @@
   <% if flash[:alert].present? %>
     <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
   <% end %>
-
-  <section class="card bg-dark text-light border-secondary mb-4">
-    <div class="card-body">
-      <h2 class="h5 card-title">Catálogo configurado</h2>
-      <p class="mb-0 text-break"><%= @settings.source_url %></p>
-    </div>
-  </section>
 
   <section class="mb-4" aria-labelledby="latest-sync-heading">
     <h2 class="h4 mb-3" id="latest-sync-heading">Última sincronización</h2>
