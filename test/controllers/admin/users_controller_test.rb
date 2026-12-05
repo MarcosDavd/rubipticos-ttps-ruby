@@ -100,4 +100,25 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_users_path
     assert_equal "No se realizaron cambios.", flash[:notice]
   end
+    test "paginates users with fifteen per page" do
+    sign_in_as(@admin)
+
+    14.times do |index|
+      User.create!(
+        email: "page-user-#{index}@example.com",
+        password: "password",
+        role: :score_editor
+      )
+    end
+
+    get admin_users_path
+
+    assert_response :success
+    assert_select "tbody tr", count: 15
+
+    get admin_users_path, params: { page: 2 }
+
+    assert_response :success
+    assert_select "tbody tr", count: 1
+  end
 end

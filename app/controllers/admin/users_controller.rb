@@ -4,7 +4,7 @@ module Admin
     before_action :set_user, only: %i[edit update activate deactivate]
 
     def index
-      @users = User.order(:email)
+      @pagy, @users = pagy(:offset, User.order(:email), limit: 15)
     end
 
     def new

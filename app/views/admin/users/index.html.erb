@@ -86,6 +86,7 @@
         </tbody>
       </table>
     </div>
+    <%== @pagy.series_nav(:bootstrap, classes: "pagination pagination-sm justify-content-center") if @pagy.last > 1 %>
     <% @users.each do |user| %>
       <% next if user == Current.user %>
 

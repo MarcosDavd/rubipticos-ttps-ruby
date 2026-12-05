@@ -118,4 +118,25 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
   assert_select "select[name='difficulty_id'] option[selected]",
                 text: cryptic.difficulty.name
 end
+  test "paginates cryptics and preserves filters" do
+    sign_in_as(@admin)
+
+    16.times do |index|
+      cryptic = cryptics(:toro).dup
+      cryptic.source_id = "page-test-#{index}"
+      cryptic.active = true
+      cryptic.save!
+    end
+
+    get admin_cryptics_path, params: { q: "page-test", active: "true" }
+
+    assert_response :success
+    assert_select "tbody tr", count: 15
+    assert_select "nav.pagy-bootstrap a[href*='q=page-test'][href*='active=true']"
+
+    get admin_cryptics_path, params: { q: "page-test", active: "true", page: 2 }
+
+    assert_response :success
+    assert_select "tbody tr", count: 1
+  end
 end

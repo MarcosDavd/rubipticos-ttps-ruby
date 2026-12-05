@@ -27,6 +27,7 @@ module Admin
       if params[:difficulty_id].present?
         @cryptics = @cryptics.where(difficulty_id: params[:difficulty_id])
       end
+      @pagy, @cryptics = pagy(:offset, @cryptics, limit: 15)
     end
 
     def activate

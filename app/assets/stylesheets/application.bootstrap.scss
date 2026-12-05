@@ -1,2 +1,26 @@
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
+
+.pagy-bootstrap .page-link {
+  color: #f8f9fa;
+  background-color: #212529;
+  border-color: #495057;
+}
+
+.pagy-bootstrap .page-item:not(.active):not(.disabled) .page-link:hover {
+  color: #fff;
+  background-color: #343a40;
+  border-color: #6c757d;
+}
+
+.pagy-bootstrap .page-item.active .page-link {
+  color: #fff;
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.pagy-bootstrap .page-item.disabled .page-link {
+  color: #adb5bd;
+  background-color: #212529;
+  border-color: #495057;
+}
