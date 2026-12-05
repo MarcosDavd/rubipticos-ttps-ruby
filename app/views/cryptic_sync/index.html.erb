@@ -12,8 +12,8 @@
       <h1 class="fw-bold mb-1">Sincronización de crípticos</h1>
     </div>
 
-    <%= button_to "Sincronizar",
-      synchronizations_path,
+    <%= button_to "Sincronizar ahora",
+      admin_synchronizations_path,
       method: :post,
       class: "btn btn-primary" %>
   </header>
@@ -26,13 +26,20 @@
     <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
   <% end %>
 
+  # <section class="card bg-dark text-light border-secondary mb-4">
+  #   <div class="card-body">
+  #     <h2 class="h5 card-title">Catálogo configurado</h2>
+  #     <p class="mb-0 text-break"><%= @settings.source_url %></p>
+  #   </div>
+  # </section>
+
   <section class="mb-4" aria-labelledby="latest-sync-heading">
     <h2 class="h4 mb-3" id="latest-sync-heading">Última sincronización</h2>
 
     <% if @last_sync %>
       <% status_label, status_class = status_badges.fetch(@last_sync.status) %>
 
-      <div class="card">
+      <div class="card bg-dark text-light border-secondary">
         <div class="card-body">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
             <div>
@@ -84,7 +91,7 @@
 
     <% if @synchronizations.any? %>
       <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-dark table-hover align-middle">
           <thead>
             <tr>
               <th scope="col">Fecha</th>

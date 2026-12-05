@@ -21,10 +21,12 @@ module Authentication
       resume_session || request_authentication
     end
 
-    def require_admin!
+    def require_admin!(message: "Acceso denegado: no sos administrador.")
       return if Current.user&.admin?
 
-      redirect_to root_path, alert: "No tenes permisos para acceder a esta seccion."
+      render "errors/forbidden",
+         status: :forbidden,
+         locals: { message: message }
     end
 
     def require_score_editor_or_admin!
@@ -51,6 +53,8 @@ module Authentication
     end
 
     def after_authentication_url
+      return admin_cryptics_path if Current.user&.admin?
+
       session.delete(:return_to_after_authenticating) || home_url
     end
 

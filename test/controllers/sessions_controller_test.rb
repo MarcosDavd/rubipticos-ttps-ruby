@@ -54,4 +54,11 @@ test "does not create a session for an inactive user" do
   assert_match "Tu cuenta se encuentra desactivada. Contactá a un administrador.", response.body
   assert_nil cookies[:session_id]
 end
+test "redirects an admin to the cryptic catalog after login" do
+  @user.update!(role: :admin)
+
+  post session_path, params: { email: @user.email, password: "password" }
+
+  assert_redirected_to admin_cryptics_path
+end
 end

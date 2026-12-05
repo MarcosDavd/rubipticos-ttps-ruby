@@ -1,0 +1,86 @@
+<main class="container py-5">
+  <h1 class="mb-4">Catálogo de crípticos</h1>
+
+  <% if flash[:notice].present? %>
+    <div class="alert alert-success"><%= flash[:notice] %></div>
+  <% end %>
+
+  <% if flash[:alert].present? %>
+    <div class="alert alert-danger"><%= flash[:alert] %></div>
+  <% end %>
+
+  <%= form_with url: admin_cryptics_path, method: :get, local: true, class: "row g-3 mb-4" do |form| %>
+    <div class="col-md-4">
+      <%= form.label :q, "Buscar por ID, enunciado o respuesta", class: "form-label" %>
+      <%= form.search_field :q, value: params[:q], class: "form-control" %>
+    </div>
+
+    <div class="col-md-2">
+      <%= form.label :active, "Estado", class: "form-label" %>
+      <%= form.select :active,
+        [["Todos", ""], ["Activos", "true"], ["Desactivados", "false"]],
+        { selected: params[:active] },
+        class: "form-select" %>
+    </div>
+
+    <div class="col-md-3">
+      <%= form.label :cryptic_type_id, "Tipo", class: "form-label" %>
+      <%= form.collection_select :cryptic_type_id, @cryptic_types, :id, :name,
+        { include_blank: "Todos los tipos", selected: params[:cryptic_type_id] },
+        class: "form-select" %>
+    </div>
+
+    <div class="col-md-3">
+      <%= form.label :difficulty_id, "Dificultad", class: "form-label" %>
+      <%= form.collection_select :difficulty_id, @difficulties, :id, :name,
+        { include_blank: "Todas las dificultades", selected: params[:difficulty_id] },
+        class: "form-select" %>
+    </div>
+
+    <div class="col-12">
+      <%= form.submit "Filtrar", class: "btn btn-primary" %>
+      <%= link_to "Limpiar filtros", admin_cryptics_path, class: "btn btn-outline-secondary" %>
+    </div>
+  <% end %>
+
+  <% if @cryptics.any? %>
+   <div class="table-responsive rounded-3 border border-secondary">
+      <table class="table table-dark table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Enunciado</th>
+            <th>Respuesta</th>
+            <th>Tipo</th>
+            <th>Dificultad</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cryptics.each do |cryptic| %>
+            <tr>
+              <td><%= cryptic.source_id %></td>
+              <td><%= cryptic.clue %></td>
+              <td><%= cryptic.answer %></td>
+              <td><%= cryptic.cryptic_type.name %></td>
+              <td><%= cryptic.difficulty.name %></td>
+              <td><%= cryptic.active? ? "Activo" : "Desactivado" %></td>
+              <td>
+                <% if cryptic.active? %>
+                  <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic),
+                    method: :patch, class: "btn btn-sm btn-outline-danger" %>
+                <% else %>
+                  <%= button_to "Activar", activate_admin_cryptic_path(cryptic),
+                    method: :patch, class: "btn btn-sm btn-outline-success" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p>No se encontraron crípticos con esos filtros.</p>
+  <% end %>
+</main>

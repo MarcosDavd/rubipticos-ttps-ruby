@@ -17,7 +17,8 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     get admin_users_path
 
-    assert_redirected_to root_path
+    assert_response :forbidden
+    assert_includes response.body, "Acceso denegado: no sos administrador."
   end
 
   test "admin can view users" do

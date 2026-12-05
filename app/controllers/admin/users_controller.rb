@@ -25,6 +25,11 @@ module Admin
     end
 
 def update
+  if demoting_last_active_admin?
+    @user.errors.add(:role, "No podes sacar al último administrador activo.")
+    render :edit, status: :unprocessable_entity
+    return
+  end
   if self_demoting?
     @user.errors.add(:role, "No podes reducir tu propio rol.")
     render :edit, status: :unprocessable_entity
@@ -46,7 +51,9 @@ def update
 end
 
     def deactivate
-      if @user == Current.user
+      if last_active_admin?
+        redirect_to admin_users_path, alert: "No podes desactivar al último administrador activo."
+      elsif @user == Current.user
         redirect_to admin_users_path, alert: "No podes desactivar tu propia cuenta."
       elsif @user.update(active: false)
         redirect_to admin_users_path, notice: "Usuario desactivado correctamente."
@@ -72,6 +79,16 @@ end
         params.require(:user).permit(:email, :password, :password_confirmation, :role)
       end
 
+      def last_active_admin?
+        @user.admin? &&
+        @user.active? &&
+        User.admin.where(active: true).count == 1
+      end
+      def demoting_last_active_admin?
+        last_active_admin? &&
+        user_params[:role].present? &&
+        user_params[:role] != "admin"
+      end
       def self_demoting?
         @user == Current.user && user_params[:role].present? && user_params[:role] != "admin"
       end

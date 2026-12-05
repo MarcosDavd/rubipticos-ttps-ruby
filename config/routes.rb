@@ -12,9 +12,20 @@ Rails.application.routes.draw do
         patch :deactivate
       end
     end
+    resources :cryptics, only: [ :index ] do
+      member do
+        patch :activate
+        patch :deactivate
+      end
+    end
+  end
+  scope path: "admin", as: "admin" do
+    resources :synchronizations,
+              controller: "cryptic_sync",
+              only: %i[index show create]
   end
   resources :stats, only: %i[index]
-  resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
+  # resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
@@ -22,5 +33,7 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
+  match "/admin", to: "errors#admin_not_found", via: :all
+  match "/admin/*path", to: "errors#admin_not_found", via: :all
+  match "*path", to: "errors#not_found", via: :all
 end

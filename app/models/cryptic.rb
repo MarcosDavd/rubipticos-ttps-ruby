@@ -1,94 +1,99 @@
-
-#  Ejemplo de la api.
-# {
-#       "id": "cr-042",
-#       "enunciado": "Barro con el norte: fruta ácida",
-#       "enumeracion": "(5)",
-#       "respuesta": "LIMÓN",
-#       "definiciones": ["fruta ácida"],
-#       "indicadores": ["con"],
-#       "material": ["Barro", "el norte"],
-#       "tipo": "combinada",
-#       "dificultad": "avanzado",
-#       "ayuda": "Un sinónimo de barro, más la letra que abrevia un punto cardinal.",
-#       "explicacion": "LIMO (barro) + N (el norte) = LIMÓN.",
-#       "autor": "Cátedra"
-#     }
-
 class Cryptic < ApplicationRecord
   belongs_to :cryptic_type
   belongs_to :difficulty
   validates :source_id, presence: true, uniqueness: true
   validates :clue, :enumeration, :answer, presence: true
+  validate :enumeration_matches_answer_length
+  validate :fragments_appear_in_clue
+  validate :double_definition_rules
+  validate :oculta_answer_in_material
+  validate :anagram_material_matches_answer
+  validate :word_ending_material_matches_answer
   has_many :games, dependent: :restrict_with_error
   has_many :daily_cryptics, dependent: :restrict_with_error
-  validate :validate_enumeration
-  validate :validate_parts_in_clue
-  
-  
 
+    private
 
-  def validate_enumeration
-    return if enumeration.blank? || answer.blank?
+  def enumeration_matches_answer_length
+    return if answer.blank? || enumeration.blank?
 
-    expected_length = enumeration[/\d+/]&.to_i
-    actual_length = normalizar_letras(answer).length
-    errors.add(:enumeration, "no coincide con el largo de la respuesta") if expected_length.nil? || expected_length != actual_length
+    answer_length = answer.unicode_normalize(:nfc).gsub(/\s+/, "").length
+    match = enumeration.match(/\A\((\d+)\)\z/)
+    return if match && match[1].to_i == answer_length
+
+    errors.add(:enumeration, "debe coincidir con el largo de la respuesta")
   end
-
-  def validate_parts_in_clue
+    def fragments_appear_in_clue
     return if clue.blank?
 
-    clue_down = clue.downcase
-    parts = Array(definitions) + Array(indicators) + Array(material)
-    parts.each do |part|
-      next if part.to_s.strip.empty?
-      unless clue_down.include?(part.to_s.downcase)
-        errors.add(:base, "el fragmento '#{part}' no aparece en el enunciado")
+    {
+      definitions: definitions,
+      indicators: indicators,
+      material: material
+    }.each do |attribute, fragments|
+      Array(fragments).each do |fragment|
+        next if fragment.present? && clue.include?(fragment.to_s)
+
+        errors.add(attribute, "debe aparecer textualmente en el enunciado")
       end
     end
   end
+    def double_definition_rules
+    return unless cryptic_type&.code == "doble_definicion"
 
-  def validar_doble_definicion
-    return unless tipo == "doble_definicion"
+    if Array(definitions).length != 2
+      errors.add(:definitions, "deben ser exactamente dos para una doble definición")
+    end
 
-    if Array(definiciones).size != 2
-      errors.add(:definiciones, "debe tener exactamente 2 definiciones para doble_definicion")
+    if Array(indicators).any?
+      errors.add(:indicators, "deben estar vacíos para una doble definición")
     end
   end
+    def oculta_answer_in_material
+    return unless cryptic_type&.code == "oculta"
+    return if answer.blank?
 
-  def validar_regla_por_tipo
-    return if respuesta.blank?
+    answer_text = normalize_wordplay_text(answer).gsub(/\s+/, "")
+    material_text = normalize_wordplay_text(Array(material).join).gsub(/\s+/, "")
 
-    resp = normalizar_letras(respuesta)
-    mat_items = Array(material)
-    mat_unido = normalizar_letras(mat_items.join(" "))
+    return if material_text.include?(answer_text)
 
-    case cryptic_type&.code 
-      when "oculta"
-        errors.add(:base, "la respuesta no está oculta en el material") unless mat_unido.include?(resp)
-      when "anagrama"
-        errors.add(:base, "el material no es un anagrama válido de la respuesta") unless ordenar_letras(mat_unido) == ordenar_letras(resp)
-      when "iniciales"
-        letras = mat_items.flat_map { |frag| frag.to_s.split(/\s+/) }.map { |pal| normalizar_letras(pal)[0] }.compact.join
-        errors.add(:base, "las iniciales del material no forman la respuesta") unless letras == resp
-      when "finales"
-        letras = mat_items.flat_map { |frag| frag.to_s.split(/\s+/) }.map { |pal| normalizar_letras(pal)[-1] }.compact.join
-        errors.add(:base, "los finales del material no forman la respuesta") unless letras == resp
-    end
+    errors.add(:material, "debe contener la respuesta de corrido")
   end
 
-  def normalizar_letras(texto)
-    con_marcador = texto.to_s.gsub(/ñ/i) { |m| m == "Ñ" ? "___ENIE_MAY___" : "___enie_min___" }
-    sin_tildes = ActiveSupport::Inflector.transliterate(con_marcador)
-    sin_tildes
-      .gsub("___ENIE_MAY___", "ñ")
-      .gsub("___enie_min___", "ñ")
-      .downcase
-      .gsub(/[^a-zñ0-9]/, "")
+  def normalize_wordplay_text(value)
+    text = value.to_s.downcase.unicode_normalize(:nfd)
+    text = text.gsub("n\u0303", "ñ")
+    text.gsub(/\p{Mn}/, "")
   end
+    def anagram_material_matches_answer
+    return unless cryptic_type&.code == "anagrama"
+    return if answer.blank?
 
-  def ordenar_letras(texto)
-    texto.chars.sort.join
+    answer_letters = normalize_wordplay_text(answer).scan(/\p{L}/)
+    material_letters = normalize_wordplay_text(Array(material).join).scan(/\p{L}/)
+
+    return if answer_letters.tally == material_letters.tally
+
+    errors.add(:material, "debe tener las mismas letras que la respuesta para un anagrama")
+  end
+    def word_ending_material_matches_answer
+    wordplay_type = cryptic_type&.code
+    return unless %w[iniciales finales].include?(wordplay_type)
+    return if answer.blank?
+
+    words = normalize_wordplay_text(Array(material).join(" ")).scan(/\p{L}+/)
+    answer_letters = normalize_wordplay_text(answer).scan(/\p{L}/)
+
+    material_letters =
+      if wordplay_type == "iniciales"
+        words.map { |word| word[0] }
+      else
+        words.map { |word| word[-1] }
+      end
+
+    return if material_letters == answer_letters
+
+    errors.add(:material, "debe formar la respuesta con las letras #{wordplay_type}")
   end
 end
