@@ -36,4 +36,13 @@ Rails.application.routes.draw do
   match "/admin", to: "errors#admin_not_found", via: :all
   match "/admin/*path", to: "errors#admin_not_found", via: :all
   match "*path", to: "errors#not_found", via: :all
+
+  resources :games, only: %i[new create show] do
+    member do
+      patch :start
+      post :hint
+      post :answer
+      patch :surrender
+    end
+  end
 end
