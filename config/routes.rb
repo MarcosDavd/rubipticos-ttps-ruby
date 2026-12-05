@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "home", to: "home#index", as: :home
   resource :session
   resources :passwords, param: :token
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   namespace :admin do
     resources :users, only: %i[index new create edit update] do
@@ -19,12 +20,25 @@ Rails.application.routes.draw do
       end
     end
   end
+
   scope path: "admin", as: "admin" do
     resources :synchronizations,
               controller: "cryptic_sync",
               only: %i[index show create]
   end
+
   resources :stats, only: %i[index]
+
+  resources :games, only: %i[new create show] do
+    member do
+      patch :start
+      post :hint
+      post :answer
+      patch :surrender
+    end
+  end
+
+
   # resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
@@ -36,13 +50,4 @@ Rails.application.routes.draw do
   match "/admin", to: "errors#admin_not_found", via: :all
   match "/admin/*path", to: "errors#admin_not_found", via: :all
   match "*path", to: "errors#not_found", via: :all
-
-  resources :games, only: %i[new create show] do
-    member do
-      patch :start
-      post :hint
-      post :answer
-      patch :surrender
-    end
-  end
 end

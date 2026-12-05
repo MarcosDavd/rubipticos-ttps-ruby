@@ -1,4 +1,4 @@
-class GamesControler < ApplicationController
+class GamesController < ApplicationController
   before_action :set_current_player
   before_action :set_game, only: %i[show start hint answer surrender]
 
