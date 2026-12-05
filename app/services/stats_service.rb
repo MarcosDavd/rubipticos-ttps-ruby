@@ -34,7 +34,7 @@ class StatsService
   end
 
   def self.most_solved_cryptics(from = nil, to = nil)
-    games = Game.where(status: "solved")
+    games = Game.where(status: Game::STATUSES[:won])
     
     games = filter_by_period(games, :finished_at, from, to)
     
@@ -55,7 +55,11 @@ class StatsService
 
     active_cryptics_count = Cryptic.where(active: true).count
 
-    games = Game.joins(:cryptic).where(player_id: player.id, status: "solved", cryptics: { active: true })
+    games = Game.joins(:cryptic).where(
+      player_id: player.id,
+      status: Game::STATUSES[:won],
+      cryptics: { active: true }
+    )
 
     games = filter_by_period(games, :finished_at, from, to)
 

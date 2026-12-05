@@ -142,7 +142,7 @@ class StatsDemoSeedProvisioner
         finished_at = days_ago.days.ago
         game = Game.find_or_initialize_by(player: player, cryptic: cryptic)
         game.assign_attributes(
-          status: "solved",
+          status: Game::STATUSES[:won],
           started_at: finished_at - 90.seconds,
           finished_at: finished_at,
           attempts_count: 2,
@@ -162,7 +162,7 @@ class StatsDemoSeedProvisioner
     cryptic = Cryptic.find_by!(source_id: "seed-cryptic-003")
     game = Game.find_or_initialize_by(player: player, cryptic: cryptic)
     game.assign_attributes(
-      status: "in_progress",
+      status: Game::STATUSES[:in_progress],
       started_at: 2.days.ago,
       finished_at: nil,
       attempts_count: 1,

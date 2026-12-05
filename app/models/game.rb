@@ -2,7 +2,7 @@ class Game < ApplicationRecord
 MAX_ATTEMPTS = 5 # MAXIMO DE INTENTOS
 MAX_HINTS = 4    # MAXIMO DE PISTAS
 
-STATAUSES = {
+STATUSES = {
   pending: "Pending",         # Juego pendiente, jugada o asignada, aùn no presiono JUGAR
   in_progress: "In Progress", # Juego en progreso, reloj corriendo, jugador presionò JUGAR
   won: "Won",                 # Juego ganado, acertola respuesta
@@ -15,7 +15,7 @@ STATAUSES = {
   belongs_to :player  # DB la partida pertenece a un jugador, es decir, un jugador puede tener muchas partidas, pero una partida solo pertenece a un jugador
   belongs_to :cryptic # # DB la partida pertenece a un críptico, es decir, un críptico puede tener muchas partidas, pero una partida solo pertenece a un críptico
 
-  validates :status, inclusion: { in: STATAUSES.values }
+  validates :status, inclusion: { in: STATUSES.values }
   validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS } # solo enteros
   validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS } # solo enteros
   validates :points, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -36,7 +36,7 @@ STATAUSES = {
     create!(
       player: player, 
       cryptic: chosen_cryptic, 
-      status: STATAUSES[:pending], 
+      status: STATUSES[:pending],
       attempts_count: 0, 
       hints_used: 0, 
       points: 0,
@@ -49,7 +49,7 @@ STATAUSES = {
     return false unless pending? # Solo se puede iniciar si el juego está pendiente
       
     update!(
-      status: STATAUSES[:in_progress], started_at: Time.current) 
+      status: STATUSES[:in_progress], started_at: Time.current)
   end
 
   # El tiempo calculado en el servidor

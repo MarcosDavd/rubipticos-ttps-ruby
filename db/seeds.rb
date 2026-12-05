@@ -2,7 +2,10 @@ AdminUserProvisioner.call
 CrypticTypeProvisioner.call
 DifficultyProvisioner.call
 SettingProvisioner.call
-CrypticSeedProvisioner.call
-SynchronizationSeedProvisioner.call
-StatsDemoSeedProvisioner.call
+
+if Rails.env.development?
+  CrypticSeedProvisioner.call
+  SynchronizationSeedProvisioner.call
+  StatsDemoSeedProvisioner.call
+end
 
