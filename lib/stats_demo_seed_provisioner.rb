@@ -148,9 +148,10 @@ class StatsDemoSeedProvisioner
           attempts_count: 2,
           hints_used: 0,
           duration_seconds: 90,
-          points: 100,
+          points: 0,
           daily: false
         )
+        game.points = ScoreCalculator.call(game)
         game.save!
       end
     end

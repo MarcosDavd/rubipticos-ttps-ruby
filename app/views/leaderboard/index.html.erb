@@ -1,7 +1,6 @@
 <section class="container py-4">
   <header class="mb-4">
     <h1 class="fw-bold">Tabla de posiciones</h1>
-    <p class="text-secondary mb-0">Puntajes, resoluciones y rachas de los jugadores.</p>
   </header>
 
   <nav aria-label="Período de la tabla" class="mb-4">
@@ -49,7 +48,7 @@
       </div>
     <% end %>
   <% else %>
-    <p class="text-secondary">Ordenada por racha activa. Las insignias reflejan el récord personal.</p>
+    <p class="text-secondary">Ordenada por racha activa.</p>
   <% end %>
 
   <% if @leaderboard[:entries].any? %>
@@ -64,7 +63,7 @@
             <th scope="col">Tiempo promedio</th>
             <th scope="col">Resueltos sin pistas</th>
             <th scope="col">Racha actual</th>
-            <th scope="col">Insignia de racha</th>
+            <th scope="col">Racha más alta</th>
           </tr>
         </thead>
         <tbody>

@@ -31,59 +31,51 @@ class LeaderboardService
   private
 
   def player_metrics
-    games = won_games
-    games = games.where(finished_at: week_range) if @tab == "weekly"
-    games = games.joins(cryptic: :difficulty).where(difficulties: { code: @difficulty_code }) if points_tab? && @difficulty_code
+    Player.includes(games: { cryptic: :difficulty }).to_a.each_with_object([]) do |player, metrics|
+      next if player.blocked
 
-    aggregates = games
-      .select(
-        "games.player_id",
-        "COALESCE(SUM(games.points), 0) AS total_points",
-        "COUNT(DISTINCT games.cryptic_id) AS solved_count",
-        "AVG(games.duration_seconds) AS average_resolution_seconds",
-        "SUM(CASE WHEN games.hints_used = 0 THEN 1 ELSE 0 END) AS no_hint_solved_count"
-      )
-      .group("games.player_id")
+      games = player.games.select { |game| game.status == Game::STATUSES[:won] }
+      games.select! do |game|
+        game.finished_at && week_range.cover?(game.finished_at)
+      end if @tab == "weekly"
+      if points_tab? && @difficulty_code
+        games.select! { |game| game.cryptic.difficulty.code == @difficulty_code }
+      end
 
-    Player
-      .where(blocked: false)
-      .joins(
-        "LEFT OUTER JOIN (#{aggregates.to_sql}) leaderboard_games " \
-        "ON leaderboard_games.player_id = players.id"
-      )
-      .select(
-        "players.*",
-        "COALESCE(leaderboard_games.total_points, 0) AS total_points",
-        "COALESCE(leaderboard_games.solved_count, 0) AS solved_count",
-        "leaderboard_games.average_resolution_seconds AS average_resolution_seconds",
-        "CASE WHEN COALESCE(leaderboard_games.solved_count, 0) = 0 THEN 0 " \
-        "ELSE ROUND(100.0 * leaderboard_games.no_hint_solved_count / " \
-        "leaderboard_games.solved_count, 1) END AS no_hints_percentage"
-      )
-      .to_a
-  end
+      solved_games = games.uniq(&:cryptic_id)
+      durations = solved_games.filter_map(&:duration_seconds)
+      no_hint_solves = solved_games.count { |game| game.hints_used.zero? }
 
-  def won_games
-    Game.where(status: Game::STATUSES[:won])
+      metrics << {
+        player: player,
+        points: solved_games.sum(&:points),
+        solved_count: solved_games.size,
+        average_resolution_seconds: durations.empty? ? nil : durations.sum.to_f / durations.size,
+        no_hints_percentage: solved_games.empty? ? 0.0 : (100.0 * no_hint_solves / solved_games.size).round(1)
+      }
+    end
   end
 
   def week_range
-    week_start = @today.beginning_of_week(:monday).beginning_of_day
-    week_end = @today.end_of_week(:monday).end_of_day
-    week_start..week_end
+    @week_range ||= begin
+      week_start = @today.beginning_of_week(:monday).beginning_of_day
+      week_end = @today.end_of_week(:monday).end_of_day
+      week_start..week_end
+    end
   end
 
   def points_tab?
     %w[weekly historical].include?(@tab)
   end
 
-  def build_entry(player)
+  def build_entry(metrics)
+    player = metrics.fetch(:player)
     {
       player: player,
-      points: player.total_points.to_i,
-      solved_count: player.solved_count.to_i,
-      average_resolution_seconds: player.average_resolution_seconds&.to_f,
-      no_hints_percentage: player.no_hints_percentage.to_f,
+      points: metrics.fetch(:points),
+      solved_count: metrics.fetch(:solved_count),
+      average_resolution_seconds: metrics.fetch(:average_resolution_seconds),
+      no_hints_percentage: metrics.fetch(:no_hints_percentage),
       active_streak: player.active_streak,
       best_streak: player.best_streak,
       streak_badge: streak_badge_for(player.best_streak)
