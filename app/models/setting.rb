@@ -12,4 +12,6 @@ class Setting < ApplicationRecord
     # Cripticos con errores
     # first_or_create!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics_with_errors.json")
   end
+
+  VERSION_URL = "https://ecorrons.github.io/cryptics-api/v1/version.json"
 end

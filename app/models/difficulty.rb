@@ -6,4 +6,8 @@ class Difficulty < ApplicationRecord
   validates :reference_seconds, presence: true,
                               numericality: { only_integer: true, greater_than: 0 }
   has_many :cryptics, dependent: :restrict_with_error
+
+  FACIL = "fácil"
+  MEDIO = "medio"
+  AVANZADO = "avanzado"
 end

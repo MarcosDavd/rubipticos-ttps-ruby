@@ -14,18 +14,22 @@ module CrypticSync
     def call
       payload = fetch_data(@source_url)
       remote_version = payload.fetch("version")
-      items = extract_items(payload)
-
-      if unchanged_version?(remote_version)
-        return Synchronization.create!(
-          user: @user,
-          version: remote_version,
-          status: "unchanged"
-        )
+      
+      # Valida que sea la version vigente
+      unless validate_version?(remote_version)
+        raise "La versión del catálogo configurado esta desactualizada."
       end
 
+      # Valida si la version remota es la misma que la última sincronización.
+      if unchanged_version?(remote_version) 
+        return Synchronization.create!(user: @user,version: remote_version,status: "unchanged")
+      end
+      
+      items = extract_items(payload)
+
       stats = process_items(items)
-      deactivated = test_catalogue? ? 0 : deactivate_missing(stats[:seen_source_ids])
+
+      deactivated = deactivate_missing(stats[:seen_source_ids])
 
       Synchronization.create!(
         user: @user,
@@ -42,7 +46,7 @@ module CrypticSync
         user: @user,
         version: remote_version,
         status: "failed",
-        error_message: "#{e.class}: #{e.message}"
+        error_message: "#{e.message}"
       )
     end
 
@@ -62,14 +66,25 @@ module CrypticSync
       last_success.present? && last_success.version == remote_version
     end
 
+    def validate_version?(remote_version)
+      
+      payload = fetch_data(Setting::VERSION_URL)
+      local_version = payload["version"]
+
+      return false if local_version.blank?
+
+      local_version == remote_version
+    end
+
     def process_items(items)
       created = 0
       updated = 0
-      rejected = []
-      seen_source_ids = []
-      received_source_ids = []
+      rejected = []  
+      seen_source_ids = [] 
+      received_source_ids = [] 
 
       items.each_with_index do |raw, idx|
+        
         unless raw.is_a?(Hash)
           rejected << { id: "item-#{idx}", reasons: ["Elemento JSON inválido"] }
           next
@@ -82,6 +97,8 @@ module CrypticSync
         end
         received_source_ids << source_id if source_id.present?
 
+        # Si no existe el criptico nuevo lo crea
+        # Cuando lo crea saltan las validaciones de cryptic.
         cryptic = Cryptic.find_by(source_id: source_id) || Cryptic.new(source_id: source_id)
         was_persisted = cryptic.persisted?
 
@@ -128,10 +145,6 @@ module CrypticSync
       scope.update_all(active: false, updated_at: Time.current)
     end
 
-    def test_catalogue?
-      URI.parse(@source_url).path.end_with?("/cryptics_with_errors.json")
-    end
-
     def fetch_data(url_string)
       uri = URI.parse(url_string)
       http = Net::HTTP.new(uri.host, uri.port)
@@ -143,7 +156,7 @@ module CrypticSync
       response = http.request(request)
 
       unless response.is_a?(Net::HTTPSuccess)
-        raise "HTTP #{response.code} al consultar #{url_string}"
+        raise "al consultar #{url_string}"
       end
 
       JSON.parse(response.body)

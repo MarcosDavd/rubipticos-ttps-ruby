@@ -2,16 +2,16 @@ require "test_helper"
 
 class StatsServiceTest < ActiveSupport::TestCase
   test "uses all history when registration chart dates are omitted" do
-    registrations = StatsService.user_registrations_by_month
+    registrations = StatsService.players_registrations_by_month
 
-    assert_equal User.count, registrations.values.sum
+    assert_equal Player.count, registrations.values.sum
   end
 
   test "groups registered accounts by month and fills empty months in the selected range" do
-    users(:one).update_column(:created_at, Time.zone.local(2026, 10, 15, 12))
-    users(:two).update_column(:created_at, Time.zone.local(2026, 12, 2, 12))
+    players(:one).update_column(:created_at, Time.zone.local(2026, 10, 15, 12))
+    players(:two).update_column(:created_at, Time.zone.local(2026, 12, 2, 12))
 
-    registrations = StatsService.user_registrations_by_month(
+    registrations = StatsService.players_registrations_by_month(
       Date.new(2026, 10, 1),
       Date.new(2026, 12, 31)
     )
