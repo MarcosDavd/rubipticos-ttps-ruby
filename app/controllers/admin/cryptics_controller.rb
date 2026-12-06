@@ -1,7 +1,7 @@
 module Admin
   class CrypticsController < ApplicationController
     before_action :require_admin!
-    before_action :set_cryptic, only: %i[activate deactivate]
+    before_action :set_cryptic, only: %i[statistics activate deactivate]
 
     def index
       @cryptics = Cryptic.includes(:cryptic_type, :difficulty).order(:source_id)
@@ -30,7 +30,9 @@ module Admin
       end
       @pagy, @cryptics = pagy(:offset, @cryptics, limit: 15)
     end
-
+    def statistics
+      @statistics = StatsService.cryptic_statistics(@cryptic)
+    end
     def activate
       update_active_status(true, "Críptico activado.")
     end
