@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   root "paginas#inicio"
   get "como-se-juega", to: "paginas#como_se_juega", as: :como_se_juega
   get "home", to: "home#index", as: :home
+  get "tabla-de-posiciones", to: "leaderboard#index", as: :leaderboard
   resource :session
   resource :player, only: %i[new create edit update destroy]
   resources :passwords, param: :token

@@ -1,0 +1,97 @@
+<section class="container py-4">
+  <header class="mb-4">
+    <h1 class="fw-bold">Tabla de posiciones</h1>
+    <p class="text-secondary mb-0">Puntajes, resoluciones y rachas de los jugadores.</p>
+  </header>
+
+  <nav aria-label="Período de la tabla" class="mb-4">
+    <ul class="nav nav-tabs">
+      <li class="nav-item">
+        <%= link_to "Esta semana",
+          leaderboard_path(tab: "weekly", difficulty: @difficulty_code),
+          class: "nav-link #{'active' if @tab == 'weekly'}",
+          aria: { current: ("page" if @tab == "weekly") } %>
+      </li>
+      <li class="nav-item">
+        <%= link_to "Histórico",
+          leaderboard_path(tab: "historical", difficulty: @difficulty_code),
+          class: "nav-link #{'active' if @tab == 'historical'}",
+          aria: { current: ("page" if @tab == "historical") } %>
+      </li>
+      <li class="nav-item">
+        <%= link_to "Mejores rachas",
+          leaderboard_path(tab: "best_streaks"),
+          class: "nav-link #{'active' if @tab == 'best_streaks'}",
+          aria: { current: ("page" if @tab == "best_streaks") } %>
+      </li>
+    </ul>
+  </nav>
+
+  <% if @invalid_difficulty %>
+    <div class="alert alert-warning" role="alert">
+      La dificultad seleccionada no existe; se muestran todas las dificultades.
+    </div>
+  <% end %>
+
+  <% if @tab != "best_streaks" %>
+    <%= form_with url: leaderboard_path, method: :get, local: true,
+                  class: "row align-items-end g-3 mb-4" do %>
+      <%= hidden_field_tag :tab, @tab %>
+      <div class="col-sm-6 col-md-4">
+        <%= label_tag :difficulty, "Filtrar por dificultad", class: "form-label" %>
+        <%= select_tag :difficulty,
+          options_from_collection_for_select(@difficulties, :code, :name, @difficulty_code),
+          include_blank: "Todas",
+          class: "form-select" %>
+      </div>
+      <div class="col-auto">
+        <%= submit_tag "Aplicar filtro", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="text-secondary">Ordenada por racha activa. Las insignias reflejan el récord personal.</p>
+  <% end %>
+
+  <% if @leaderboard[:entries].any? %>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Posición</th>
+            <th scope="col">Jugador</th>
+            <th scope="col">Puntos</th>
+            <th scope="col">Crípticos resueltos</th>
+            <th scope="col">Tiempo promedio</th>
+            <th scope="col">Resueltos sin pistas</th>
+            <th scope="col">Racha actual</th>
+            <th scope="col">Insignia de racha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @leaderboard[:entries].each do |entry| %>
+            <%= render "entry",
+              entry: entry,
+              highlighted: current_player&.id == entry[:player].id %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="alert alert-info" role="status">Todavía no hay jugadores para mostrar.</p>
+  <% end %>
+
+  <% if @leaderboard[:current_player_entry] && !@leaderboard[:current_player_in_top] %>
+    <section class="mt-4" aria-labelledby="your-position-heading">
+      <h2 class="h5" id="your-position-heading">Tu posición</h2>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <tbody>
+            <%= render "entry",
+              entry: @leaderboard[:current_player_entry],
+              highlighted: true %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+</section>

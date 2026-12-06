@@ -94,16 +94,17 @@ STATUSES = {
       now = Time.current
       official_seconds = [(now - started_at).floor, 0].max
 
-      # Conectar el servicio de puntaje y actualización de racha por días
-      earned_points = calculate_points_hook(duration_seconds: official_seconds)
+      self.class.transaction do
+        earned_points = calculate_points_hook(duration_seconds: official_seconds)
 
-      update!(
-        attempts_count: new_attempts,
-        status: STATUSES[:won],
-        finished_at: now,
-        duration_seconds: official_seconds,
-        points: earned_points
-      )
+        update!(
+          attempts_count: new_attempts,
+          status: STATUSES[:won],
+          finished_at: now,
+          duration_seconds: official_seconds,
+          points: earned_points
+        )
+      end
 
       {
         ok: true,
@@ -237,8 +238,9 @@ STATUSES = {
     end
   end
 
-  # Conectar el cálculo oficial de puntos (con multiplicador, pistas y bonus daily)
   def calculate_points_hook(duration_seconds:)
-    0
+    self.duration_seconds = duration_seconds
+    StreakUpdater.call(player)
+    ScoreCalculator.call(self)
   end
 end

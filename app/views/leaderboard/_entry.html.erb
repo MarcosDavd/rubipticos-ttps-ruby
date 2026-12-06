@@ -1,0 +1,23 @@
+<% player = entry[:player] %>
+<% average_seconds = entry[:average_resolution_seconds]&.round %>
+<tr class="<%= 'table-primary' if highlighted %>">
+  <td><%= entry[:position] %></td>
+  <th scope="row"><%= player.name %></th>
+  <td><%= entry[:points] %></td>
+  <td><%= entry[:solved_count] %></td>
+  <td>
+    <% if average_seconds %>
+      <%= "#{average_seconds / 60}:#{(average_seconds % 60).to_s.rjust(2, '0')}" %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td><%= number_with_precision(entry[:no_hints_percentage], precision: 1) %>%</td>
+  <td><%= entry[:active_streak] %> días</td>
+  <td>
+    <span class="badge <%= entry[:streak_badge][:css_class] %>">
+      <%= entry[:streak_badge][:label] %>
+    </span>
+    <span><%= entry[:best_streak] %> días</span>
+  </td>
+</tr>
