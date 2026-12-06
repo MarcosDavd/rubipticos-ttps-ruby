@@ -23,7 +23,8 @@ class Cryptic < ApplicationRecord
 
     errors.add(:enumeration, "debe coincidir con el largo de la respuesta")
   end
-    def fragments_appear_in_clue
+
+  def fragments_appear_in_clue
     return if clue.blank?
 
     {
@@ -38,7 +39,8 @@ class Cryptic < ApplicationRecord
       end
     end
   end
-    def double_definition_rules
+
+  def double_definition_rules
     return unless cryptic_type&.code == "doble_definicion"
 
     if Array(definitions).length != 2
@@ -49,7 +51,8 @@ class Cryptic < ApplicationRecord
       errors.add(:indicators, "deben estar vacíos para una doble definición")
     end
   end
-    def oculta_answer_in_material
+
+  def oculta_answer_in_material
     return unless cryptic_type&.code == "oculta"
     return if answer.blank?
 
@@ -66,7 +69,8 @@ class Cryptic < ApplicationRecord
     text = text.gsub("n\u0303", "ñ")
     text.gsub(/\p{Mn}/, "")
   end
-    def anagram_material_matches_answer
+
+  def anagram_material_matches_answer
     return unless cryptic_type&.code == "anagrama"
     return if answer.blank?
 
@@ -77,7 +81,8 @@ class Cryptic < ApplicationRecord
 
     errors.add(:material, "debe tener las mismas letras que la respuesta para un anagrama")
   end
-    def word_ending_material_matches_answer
+
+  def word_ending_material_matches_answer
     wordplay_type = cryptic_type&.code
     return unless %w[iniciales finales].include?(wordplay_type)
     return if answer.blank?
