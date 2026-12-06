@@ -32,7 +32,7 @@ class PlayersController < ApplicationController
 
   def destroy
     end_player_session
-    redirect_to new_player_path, notice: "Empezaste como nueov jugador"
+    redirect_to new_player_path, notice: "Empezaste como nuevo jugador"
   end
   private
 
