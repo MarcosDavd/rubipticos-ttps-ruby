@@ -62,7 +62,7 @@
     <% if @synchronization.rejections.any? %>
       <div class="list-group">
         <% @synchronization.rejections.each do |rejection| %>
-          <article class="list-group-item">
+          <article class="list-group-item bg-dark text-light border-secondary">
             <h3 class="h6 mb-2">ID: <%= rejection["id"] %></h3>
             <ul class="mb-0">
               <% rejection["reasons"].each do |reason| %>

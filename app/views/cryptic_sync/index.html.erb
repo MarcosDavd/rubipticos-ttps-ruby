@@ -26,6 +26,13 @@
     <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
   <% end %>
 
+  <section class="card bg-dark text-light border-secondary mb-4">
+    <div class="card-body">
+      <h2 class="h5 card-title">Catálogo configurado</h2>
+      <p class="mb-0 text-break"><%= @settings.source_url %></p>
+    </div>
+  </section>
+
   <section class="mb-4" aria-labelledby="latest-sync-heading">
     <h2 class="h4 mb-3" id="latest-sync-heading">Última sincronización</h2>
 
@@ -113,7 +120,7 @@
         </table>
       </div>
     <% else %>
-      <p class="text-secondary">El historial aparecerá aquí después de la primera ejecución.</p>
+      <p class="text-secondary">Listado vacío.</p>
     <% end %>
   </section>
 </section>
