@@ -1,4 +1,4 @@
-# app/models/game.rb
+
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
   MAX_HINTS = 4
@@ -238,7 +238,7 @@ class Game < ApplicationRecord
     end
   end
 
-  # TODO [Julian]: Conectar el cálculo oficial de puntos (con multiplicador, pistas y bonus daily)
+  # Conectar el cálculo oficial de puntos (con multiplicador, pistas y bonus daily)
   def calculate_points_hook(duration_seconds:)
     0
   end
