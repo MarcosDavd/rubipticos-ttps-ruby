@@ -10,11 +10,6 @@
 
       <div class="d-flex gap-2">
         <%= link_to(
-          "Volver al inicio",
-          root_path,
-          class: "btn btn-outline-light"
-        ) %>
-        <%= link_to(
           "Crear usuario",
           new_admin_user_path,
           class: "btn btn-warning"
@@ -86,6 +81,7 @@
         </tbody>
       </table>
     </div>
+    <%== @pagy.series_nav(:bootstrap, classes: "pagination pagination-sm justify-content-center") if @pagy.last > 1 %>
     <% @users.each do |user| %>
       <% next if user == Current.user %>
 

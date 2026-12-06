@@ -2,12 +2,12 @@ require "test_helper"
 
 class PaginasControllerTest < ActionDispatch::IntegrationTest
   test "should get inicio" do
-    get paginas_inicio_url
+    get root_url
     assert_response :success
   end
 
   test "should get como_se_juega" do
-    get paginas_como_se_juega_url
+    get como_se_juega_url
     assert_response :success
   end
 end

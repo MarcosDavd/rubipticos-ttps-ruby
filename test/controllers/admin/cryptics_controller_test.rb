@@ -51,7 +51,34 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "cr-test-001"
     assert_not_includes response.body, "cr-test-002"
   end
+  test "preserves filters when deactivating a cryptic" do
+  sign_in_as(@admin)
+  cryptic = cryptics(:toro)
+  cryptic.update!(active: true)
 
+  filters = {
+    q: cryptic.source_id,
+    active: "true",
+    cryptic_type_id: cryptic.cryptic_type_id,
+    difficulty_id: cryptic.difficulty_id,
+    page: "1"
+  }
+
+  get admin_cryptics_path, params: filters
+
+  assert_select "form[action=?]", deactivate_admin_cryptic_path(cryptic) do
+    assert_select "input[name='q'][value=?]", filters[:q]
+    assert_select "input[name='active'][value='true']"
+    assert_select "input[name='cryptic_type_id'][value=?]", filters[:cryptic_type_id].to_s
+    assert_select "input[name='difficulty_id'][value=?]", filters[:difficulty_id].to_s
+    assert_select "input[name='page'][value='1']"
+  end
+
+  patch deactivate_admin_cryptic_path(cryptic), params: filters
+
+  assert_redirected_to admin_cryptics_path(filters)
+  assert_not cryptic.reload.active?
+end
   test "filters by cryptic type" do
     sign_in_as(@admin)
 
@@ -118,4 +145,25 @@ class Admin::CrypticsControllerTest < ActionDispatch::IntegrationTest
   assert_select "select[name='difficulty_id'] option[selected]",
                 text: cryptic.difficulty.name
 end
+  test "paginates cryptics and preserves filters" do
+    sign_in_as(@admin)
+
+    16.times do |index|
+      cryptic = cryptics(:toro).dup
+      cryptic.source_id = "page-test-#{index}"
+      cryptic.active = true
+      cryptic.save!
+    end
+
+    get admin_cryptics_path, params: { q: "page-test", active: "true" }
+
+    assert_response :success
+    assert_select "tbody tr", count: 15
+    assert_select "nav.pagy-bootstrap a[href*='q=page-test'][href*='active=true']"
+
+    get admin_cryptics_path, params: { q: "page-test", active: "true", page: 2 }
+
+    assert_response :success
+    assert_select "tbody tr", count: 1
+  end
 end

@@ -4,7 +4,7 @@
       <h1 class="h2 mb-1">Estadísticas</h1>
     </div>
 
-    <%= form_with url: stats_path, method: :get, local: true, class: "stats-filters",
+    <%= form_with url: admin_stats_path, method: :get, local: true, class: "stats-filters",
                   data: { controller: "date-range" } do |f| %>
       <div class="stats-filter-field">
         <%= f.label :from, "Desde", class: "form-label" %>
@@ -25,7 +25,7 @@
       </div>
       <div class="stats-filter-actions">
         <%= f.submit "Aplicar", class: "btn btn-primary" %>
-        <%= link_to "Limpiar", stats_path, class: "btn btn-outline-secondary" %>
+        <%= link_to "Limpiar", admin_stats_path, class: "btn btn-outline-secondary" %>
       </div>
     <% end %>
   </header>

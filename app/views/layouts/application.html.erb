@@ -22,13 +22,14 @@
     <%= javascript_importmap_tags %>
   </head>
       <% admin_page = request.path == "/admin" || request.path.start_with?("/admin/") %>
-  <% login_page = controller_name == "sessions" && %w[new create].include?(action_name) %>
-  <% dark_page = admin_page || login_page %>
-
+        <% authentication_page =
+    (controller_name == "sessions" && %w[new create].include?(action_name)) ||
+    controller_name == "passwords" %>
+      <% dark_page = admin_page || authentication_page %>
   <body class="d-flex flex-column min-vh-100 <%= 'bg-dark text-light' if dark_page %>">
     <% if admin_page %>
       <%= render "shared/admin_navbar" %>
-    <% elsif !login_page %>
+    <% elsif !authentication_page %>
       <%= render "shared/navbar" %>
     <% end %>
 

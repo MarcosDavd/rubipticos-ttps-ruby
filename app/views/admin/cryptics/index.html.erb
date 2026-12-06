@@ -69,10 +69,14 @@
               <td>
                 <% if cryptic.active? %>
                   <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic),
-                    method: :patch, class: "btn btn-sm btn-outline-danger" %>
+                    method: :patch,
+                    params: @filter_params,
+                    class: "btn btn-sm btn-outline-danger" %>
                 <% else %>
                   <%= button_to "Activar", activate_admin_cryptic_path(cryptic),
-                    method: :patch, class: "btn btn-sm btn-outline-success" %>
+                      method: :patch,
+                      params: @filter_params,
+                      class: "btn btn-sm btn-outline-success" %>
                 <% end %>
               </td>
             </tr>
@@ -80,6 +84,7 @@
         </tbody>
       </table>
     </div>
+    <%== @pagy.series_nav(:bootstrap, classes: "pagination pagination-sm justify-content-center") if @pagy.last > 1 %>
   <% else %>
     <p>No se encontraron crípticos con esos filtros.</p>
   <% end %>

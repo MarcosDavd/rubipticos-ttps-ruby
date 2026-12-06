@@ -7,6 +7,7 @@ module Admin
       @cryptics = Cryptic.includes(:cryptic_type, :difficulty).order(:source_id)
       @cryptic_types = CrypticType.order(:name)
       @difficulties = Difficulty.order(:name)
+      @filter_params = cryptic_filter_params
 
       if params[:q].present?
         query = "%#{params[:q].to_s.downcase}%"
@@ -27,6 +28,7 @@ module Admin
       if params[:difficulty_id].present?
         @cryptics = @cryptics.where(difficulty_id: params[:difficulty_id])
       end
+      @pagy, @cryptics = pagy(:offset, @cryptics, limit: 15)
     end
 
     def activate
@@ -42,12 +44,15 @@ module Admin
     def set_cryptic
       @cryptic = Cryptic.find(params[:id])
     end
-
+    def cryptic_filter_params
+      params.permit(:q, :active, :cryptic_type_id, :difficulty_id, :page).to_h
+    end
     def update_active_status(active, notice)
       if @cryptic.update(active: active)
-        redirect_to admin_cryptics_path, notice: notice
+        redirect_to admin_cryptics_path(cryptic_filter_params), notice: notice
       else
-        redirect_to admin_cryptics_path, alert: "No se pudo actualizar el estado del críptico."
+        redirect_to admin_cryptics_path(cryptic_filter_params),
+            alert: "No se pudo actualizar el estado del críptico."
       end
     end
   end
