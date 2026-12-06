@@ -1,0 +1,49 @@
+<main class="min-vh-100 bg-dark text-light py-5">
+  <div class="container" style="max-width: 900px;">
+    <header class="mb-4">
+      <p class="text-warning text-uppercase small fw-semibold mb-2">Configuración</p>
+      <h1 class="display-6 fw-bold mb-0">Ajustes</h1>
+    </header>
+
+    <% if flash[:notice].present? %>
+      <div class="alert alert-success" role="alert"><%= flash[:notice] %></div>
+    <% end %>
+
+    <%= form_with model: @setting, url: admin_settings_path do |form| %>
+      <% if @setting.errors.any? %>
+        <div class="alert alert-danger" role="alert">
+          <ul class="mb-0">
+            <% @setting.errors.full_messages.each do |message| %>
+              <li><%= message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="card bg-dark text-light border-secondary mb-4">
+        <div class="card-body">
+          <%= form.label :source_url, class: "form-label fw-semibold" %>
+          <%= form.url_field :source_url, required: true,
+                class: "form-control bg-dark text-light border-secondary #{'is-invalid' if @setting.errors[:source_url].any?}" %>
+          <div class="form-text text-white-50">
+            Desde acá se descarga el catálogo al tocar «Sincronizar ahora».
+          </div>
+        </div>
+      </div>
+
+      <div class="card bg-dark text-light border-secondary mb-4">
+        <div class="card-body">
+          <%= form.label :welcome_text, class: "form-label fw-semibold" %>
+          <%= form.text_area :welcome_text, rows: 5,
+                class: "form-control bg-dark text-light border-secondary" %>
+          <div class="form-text text-white-50">
+            Se muestra en la página de inicio. Dejá una línea en blanco para separar párrafos.
+            Si queda vacío, se muestra el texto por defecto.
+          </div>
+        </div>
+      </div>
+
+      <%= form.submit "Guardar ajustes", class: "btn btn-warning" %>
+    <% end %>
+  </div>
+</main>

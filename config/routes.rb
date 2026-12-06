@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   get "home", to: "home#index", as: :home
   get "tabla-de-posiciones", to: "leaderboard#index", as: :leaderboard
   resource :session
-  resource :player, only: %i[new create edit update destroy]
+  resource :player, only: %i[new create edit update destroy show]
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   namespace :admin do
@@ -19,6 +19,18 @@ Rails.application.routes.draw do
         patch :activate
         patch :deactivate
         get :statistics
+      end
+    end
+    resource :points, only: %i[edit update]
+    resource :settings, only: %i[edit update]
+    resources :players, only: %i[index] do
+      member do
+        patch :block
+        patch :unblock
+      end
+
+      collection do
+        patch :reset
       end
     end
   end

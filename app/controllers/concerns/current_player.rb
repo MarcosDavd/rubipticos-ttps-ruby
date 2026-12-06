@@ -38,9 +38,10 @@ module CurrentPlayer
   end
 
   def find_player_by_cookie
-    token=cookies.signed[COOKIE_NAME]
+    token = cookies.signed[COOKIE_NAME]
     return if token.blank?
-    player=Player.find_by(token: token)
+
+    player = Player.find_by(token: token)
     cookies.delete(COOKIE_NAME) unless player
     player
   end

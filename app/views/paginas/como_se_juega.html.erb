@@ -1,2 +1,141 @@
-<h1>Como se juega</h1>
-<p>explicacion de como se como se juega</p>
+<div class="container py-4" style="max-width: 900px;">
+  <h1 class="mb-4">Cómo se juega</h1>
+
+  <section class="mb-5">
+    <h2 class="h4">¿Qué es un críptico?</h2>
+    <p>
+      Un críptico es una pista que se puede leer de dos maneras. Leída normalmente parece una frase
+      cualquiera, pero en realidad esconde <strong>una definición</strong> de la respuesta y
+      <strong>un juego de palabras</strong> que lleva a la misma respuesta.
+    </p>
+  </section>
+
+  <section class="mb-5">
+    <h2 class="h4">Las partes de un críptico</h2>
+    <p>Tomemos el ejemplo <em>«Sapo revuelto: un movimiento al caminar (4)»</em>:</p>
+    <ul class="list-group mb-3">
+        <li class="list-group-item"><strong>Definición:</strong> «un movimiento al caminar». Siempre está al principio o al final de la pista.</li>
+        <li class="list-group-item"><strong>Indicador:</strong> «revuelto». Te dice qué operación hacer (acá, reordenar letras).</li>
+        <li class="list-group-item"><strong>Material:</strong> «Sapo». Son las letras sobre las que se opera.</li>
+        <li class="list-group-item"><strong>Enumeración:</strong> «(4)». La cantidad de letras de la respuesta. Las tildes no cuentan.</li>
+    </ul>
+    <p>La respuesta es <strong>PASO</strong>. Las palabras de unión como «da», «es» o «para» solo conectan las dos partes.</p>
+  </section>
+
+  <section class="mb-5">
+    <h2 class="h4">Cómo resolverlo, paso a paso</h2>
+    <ol>
+      <li>Mirá la enumeración: ya sabés cuántas letras tiene la respuesta.</li>
+      <li>Buscá la definición en un extremo de la pista.</li>
+      <li>Encontrá el indicador: palabras como «desordenado», «al revés», «oculto» o «sin» delatan el tipo.</li>
+      <li>Aplicá el juego de palabras al material.</li>
+      <li>Comprobá que el resultado coincida con la definición y con la cantidad de letras.</li>
+    </ol>
+    <p class="mb-0">Si te trabás, podés pedir pistas, pero cada una resta puntos.</p>
+  </section>
+    <section class="mb-5">
+    <h2 class="h4">Una partida</h2>
+    <ol>
+        <li>Elegís una dificultad: Fácil, Medio o Avanzado.</li>
+        <li>Al tocar <strong>Jugar</strong> arranca el reloj y ves el críptico.</li>
+        <li>Tenés hasta 5 intentos. No importan las tildes, las mayúsculas ni los espacios.</li>
+        <li>Si no te sale, podés <strong>rendirte</strong>: ves la respuesta, pero sumás 0 puntos.</li>
+    </ol>
+    <p class="mb-0">No hay tiempo límite, pero cuanto antes resuelvas, más puntos sumás. Cada críptico se juega una sola vez.</p>
+    </section>
+  <section class="mb-5">
+    <h2 class="h4">Tipos de crípticos</h2>
+    <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Que se hace</th>
+            <th>Indicadores tipicos</th>
+            <th>Ejemplo</th>
+            <th class="text-end">Puntos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cryptic_types.each do |type| %>
+            <% example = cryptic_example(type) %>
+            <tr>
+              <td class="fw-semibold"><%= type.name %></td>
+                <td class="small"><%= example&.dig(:what) %></td>
+                <td class="small fst-italic"><%= example&.dig(:indicators) %></td>
+                <td>
+                <% if example %>
+                  <em>«<%= example[:clue] %>»</em>
+                  <details class="small text-body-secondary">
+                    <summary>Ver solución</summary>
+                    <strong><%= example[:answer] %></strong>: <%= example[:why] %>
+                  </details>
+                <% else %>
+                  <span class="text-body-secondary">Sin ejemplo</span>
+                <% end %>
+              </td>
+              <td class="text-end"><%= type.points %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="mb-5">
+  <h2 class="h4">Pistas</h2>
+  <p>Podés pedir hasta cuatro pistas, siempre en este orden:</p>
+  <ol>
+    <li><strong>Tipo:</strong> qué juego de palabras es (por ejemplo, «Anagrama»).</li>
+    <li><strong>Definición:</strong> se resalta la parte que es definición.</li>
+    <li><strong>Indicador y material:</strong> se resaltan los dos.</li>
+    <li><strong>Ayuda:</strong> un texto que te orienta hacia la respuesta.</li>
+  </ol>
+  <p class="mb-0">Cada pista resta un <%= (ScoreCalculator::HINT_PENALTY * 100).round %>% de los puntos.</p>
+</section>
+
+<section class="mb-5">
+  <h2 class="h4">Rachas</h2>
+  <p>
+    Cada día seguido en que resolvés al menos un críptico suma un día a tu racha.
+    Si pasa un día entero sin resolver ninguno, la racha vuelve a empezar.
+  </p>
+  <p class="mb-0">
+    Cada día de racha suma un <%= (ScoreCalculator::STREAK_BONUS * 100).round %>% a tus puntos,
+    hasta × <%= number_with_precision(ScoreCalculator::MAX_STREAK_FACTOR, precision: 2) %>.
+    Podés ver la tuya en <%= link_to "Mi racha", player_path %>.
+  </p>
+</section>
+  <section class="mb-5">
+    <h2 class="h4">Puntaje</h2>
+    <p>Cada críptico resuelto suma puntos según:</p>
+    <ul>
+      <li><strong>Tipo y dificultad:</strong> los puntos del tipo se multiplican por los de la dificultad.</li>
+      <li><strong>Tiempo:</strong> si lo resolvés antes del tiempo de referencia, sumás todo; si tardás más, baja.</li>
+      <li><strong>Pistas:</strong> cada pista usada resta un <%= (ScoreCalculator::HINT_PENALTY * 100).round %>%.</li>
+      <li><strong>Racha:</strong> cada día seguido suma un <%= (ScoreCalculator::STREAK_BONUS * 100).round %>%, hasta un máximo de × <%= number_with_precision(ScoreCalculator::MAX_STREAK_FACTOR, precision: 2) %>.</li>
+    </ul>
+
+    <div class="table-responsive">
+      <table class="table table-sm w-auto">
+        <thead>
+          <tr><th>Dificultad</th><th class="text-end">Multiplicador</th><th class="text-end">Tiempo de referencia</th></tr>
+        </thead>
+        <tbody>
+          <% @difficulties.each do |difficulty| %>
+            <tr>
+              <td><%= difficulty.name %></td>
+              <td class="text-end">× <%= number_with_precision(difficulty.multiplier, precision: 2, strip_insignificant_zeros: true) %></td>
+              <td class="text-end"><%= difficulty.reference_seconds / 60 %> min</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mb-0">Si te rendís, no sumás puntos. Siempre sumás al menos <%= ScoreCalculator::MIN_POINTS %> puntos al resolverlo.</p>
+  </section>
+
+  <div class="text-center">
+    <%= link_to "Volver al inicio", root_path, class: "btn btn-primary" %>
+  </div>
+</div>

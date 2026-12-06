@@ -1,0 +1,90 @@
+<main class="min-vh-100 bg-dark text-light py-5">
+  <div class="container">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <p class="text-warning text-uppercase small fw-semibold mb-2">Administración</p>
+        <h1 class="display-6 fw-bold mb-0">Jugadores</h1>
+      </div>
+
+      <%= button_to(
+        "Reiniciar tabla",
+        reset_admin_players_path,
+        method: :patch,
+        class: "btn btn-warning",
+        data: {
+          turbo_confirm: "¿Iniciar un nuevo ranking? Se conservan las partidas y sus puntajes históricos."
+        }
+      ) %>
+    </header>
+
+    <% if flash[:notice].present? %>
+      <div class="alert alert-success" role="status"><%= flash[:notice] %></div>
+    <% end %>
+
+    <% if flash[:alert].present? %>
+      <div class="alert alert-danger" role="alert"><%= flash[:alert] %></div>
+    <% end %>
+
+    <p class="text-secondary">
+      <% if @reset_at.present? %>
+        Ranking desde <%= @reset_at.strftime("%d/%m/%Y %H:%M") %>
+      <% else %>
+        Se incluyen todos los puntajes históricos.
+      <% end %>
+    </p>
+
+    <% if @players.any? %>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th class="text-center">Puntaje</th>
+              <th class="text-center">Racha activa</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @players.each do |player| %>
+              <tr>
+                <td><%= player.name %></td>
+                <td class="text-center"><%= player.total_points %></td>
+                <td class="text-center"><%= player.active_streak %></td>
+                <td>
+                  <span class="badge <%= player.blocked? ? "text-bg-secondary" : "text-bg-success" %>">
+                    <%= player.blocked? ? "Bloqueado" : "Activo" %>
+                  </span>
+                </td>
+                <td>
+                  <% if player.blocked? %>
+                    <%= button_to(
+                      "Desbloquear",
+                      unblock_admin_player_path(player),
+                      method: :patch,
+                      class: "btn btn-sm btn-outline-success"
+                    ) %>
+                  <% else %>
+                    <%= button_to(
+                      "Bloquear",
+                      block_admin_player_path(player),
+                      method: :patch,
+                      class: "btn btn-sm btn-outline-danger"
+                    ) %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <%== @pagy.series_nav(
+        :bootstrap,
+        classes: "pagination pagination-sm justify-content-center"
+      ) if @pagy.last > 1 %>
+    <% else %>
+      <p class="text-secondary">Todavía no hay jugadores registrados.</p>
+    <% end %>
+  </div>
+</main>

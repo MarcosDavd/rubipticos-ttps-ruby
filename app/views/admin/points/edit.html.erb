@@ -1,0 +1,70 @@
+<main class="min-vh-100 bg-dark text-light py-5">
+  <div class="container" style="max-width: 900px;">
+    <header class="mb-4">
+      <p class="text-warning text-uppercase small fw-semibold mb-2">Configuración</p>
+      <h1 class="display-6 fw-bold mb-0">Puntajes</h1>
+    </header>
+
+    <% if flash[:notice].present? %>
+      <div class="alert alert-success" role="alert"><%= flash[:notice] %></div>
+    <% end %>
+
+    <% if @cryptic_types.any? { |t| t.errors.any? } || @difficulties.any? { |d| d.errors.any? } %>
+      <div class="alert alert-danger" role="alert">
+        No se guardó ningún cambio. Corregí los valores marcados en rojo.
+      </div>
+    <% end %>
+
+    <%= form_with url: admin_points_path, method: :patch, html: { novalidate:true } do |form| %>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="card bg-dark text-light border-secondary h-100">
+            <div class="card-body">
+              <h2 class="h5 mb-3">Puntos por tipo</h2>
+
+              <% @cryptic_types.each do |type| %>
+                <div class="row align-items-center mb-2">
+                  <%= label_tag "cryptic_types_#{type.id}_points", type.name, class: "col-6 col-form-label" %>
+                  <div class="col-6">
+                    <%= number_field_tag "cryptic_types[#{type.id}][points]", type.points,
+                          id: "cryptic_types_#{type.id}_points",
+                          min: 10, max: 1000, step: 1, required: true,
+                          class: "form-control bg-dark text-light border-secondary #{'is-invalid' if type.errors.any?}" %>
+                    <div class="invalid-feedback"><%= type.errors.full_messages.to_sentence %></div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card bg-dark text-light border-secondary h-100">
+            <div class="card-body">
+              <h2 class="h5 mb-3">Multiplicador por dificultad</h2>
+              <% @difficulties.each do |difficulty| %>
+                <div class="row align-items-center mb-2">
+                  <%= label_tag "difficulties_#{difficulty.id}_multiplier", difficulty.name, class: "col-6 col-form-label" %>
+                  <div class="col-6">
+                    <div class="input-group has-validation">
+                      <span class="input-group-text bg-dark text-light border-secondary">×</span>
+                      <%= number_field_tag "difficulties[#{difficulty.id}][multiplier]", difficulty.multiplier,
+                            id: "difficulties_#{difficulty.id}_multiplier",
+                            min: 0.01, max: 5, step: 0.01, required: true,
+                            class: "form-control bg-dark text-light border-secondary #{'is-invalid' if difficulty.errors.any?}" %>
+                      <div class="invalid-feedback"><%= difficulty.errors.full_messages.to_sentence %></div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <%= form.submit "Guardar puntajes", class: "btn btn-warning" %>
+      </div>
+    <% end %>
+  </div>
+</main>

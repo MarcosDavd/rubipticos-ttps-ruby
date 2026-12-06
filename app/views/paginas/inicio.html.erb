@@ -1,2 +1,30 @@
-<h1>Jugar</h1>
-<p>Acá va la elección de dificultad.</p>
+<section class="text-center py-4 py-md-5">
+  <h1 class="display-5 fw-bold mb-3">Rubípticos</h1>
+
+  <div class="lead mx-auto mb-4" style="max-width: 40rem;">
+    <% if @welcome_text.present? %>
+      <%= simple_format(@welcome_text) %>
+    <% else %>
+      <p>
+        Cada críptico es una frase que esconde una palabra.
+      </p>
+      <p>¿Te animas a encontrarla?</p>
+    <% end %>
+  </div>
+
+  <% if current_player %>
+    <p class="mb-3">
+      Hola, <strong><%= current_player.name %></strong>.
+      Tu racha actual: <strong><%= current_player.active_streak %></strong>
+      <%= current_player.active_streak == 1 ? "día" : "días" %>.
+    </p>
+    <%= link_to "Jugar", "#", class: "btn btn-primary btn-lg px-5" %>
+  <% else %>
+    <%= link_to "Elegí tu nombre para empezar", new_player_path,
+          class: "btn btn-primary btn-lg px-5" %>
+  <% end %>
+
+  <p class="mt-4 mb-0">
+    <%= link_to "Instrucciones para jugar", como_se_juega_path %>
+  </p>
+</section>
