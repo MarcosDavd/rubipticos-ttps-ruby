@@ -22,6 +22,16 @@ Rails.application.routes.draw do
     end
     resource :points, only: %i[edit update]
     resource :settings, only: %i[edit update]
+    resources :players, only: %i[index] do
+      member do
+        patch :block
+        patch :unblock
+      end
+
+      collection do
+        patch :reset
+      end
+    end
   end
   scope path: "admin", as: "admin" do
     patch "synchronizations/settings",
