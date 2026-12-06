@@ -9,6 +9,14 @@ es:
         active: "Estado"
       player:
         name: "Nombre"
+      cryptic_type:
+        points: "Puntos"
+      difficulty:
+        multiplier: "Multiplicador"
+      setting:
+        source_url: "URL de la fuente"
+        welcome_text: "Texto de bienvenida"
+
   errors:
     format: "%{attribute}: %{message}"
     messages:
@@ -19,6 +27,11 @@ es:
       too_short: "debe tener al menos %{count} caracteres"
       inclusion: "no es valido"
       invalid: "no es valido"
+      not_a_number: "debe ser un número"
+      not_an_integer: "debe ser un número entero"
+      in: "debe estar entre %{count}"
+      greater_than: "debe ser mayor que %{count}"
+      less_than_or_equal_to: "debe ser menor o igual a %{count}"
   date:
     formats:
       long: "%-d de %B de %Y"

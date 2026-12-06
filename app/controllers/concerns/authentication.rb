@@ -54,7 +54,7 @@ module Authentication
 
     def after_authentication_url
       return admin_cryptics_path if Current.user&.admin?
-
+      return edit_admin_points_path if Current.user&.score_editor?
       session.delete(:return_to_after_authenticating) || home_url
     end
 

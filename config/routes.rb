@@ -20,6 +20,8 @@ Rails.application.routes.draw do
         get :statistics
       end
     end
+    resource :points, only: %i[edit update]
+    resource :settings, only: %i[edit update]
   end
   scope path: "admin", as: "admin" do
     resources :synchronizations,
