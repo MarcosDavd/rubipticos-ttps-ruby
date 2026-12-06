@@ -7,6 +7,8 @@ es:
         password_confirmation: "Confirmacion de contrasena"
         role: "Rol"
         active: "Estado"
+      player:
+        name: "Nombre"
   errors:
     format: "%{attribute}: %{message}"
     messages:
@@ -14,5 +16,6 @@ es:
       taken: "ya esta registrado"
       confirmation: "no coincide"
       too_long: "no puede superar los %{count} caracteres"
+      too_short: "debe tener al menos %{count} caracteres"
       inclusion: "no es valido"
       invalid: "no es valido"

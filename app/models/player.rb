@@ -11,4 +11,24 @@ class Player < ApplicationRecord
     return 0 if last_played_on.nil? || last_played_on < Date.current.yesterday
     current_streak
   end
+  def self.suggest_name(name)
+    name=name.to_s.strip
+    match= name.match(/\A(.+)_(\d+)\z/)
+
+    if match
+      stem, number=match[1], match[2].to_i + 1
+    else
+      stem, number=name, 2
+    end
+    # hago un loop hasta encontrar un nombre disponible
+    loop do
+      suffix = "_#{number}"
+      candidate=stem[0, 20 - suffix.length] + suffix
+      return candidate unless name_taken?(candidate)
+      number+= 1
+    end
+  end
+  def self.name_taken?(name)
+    where("lower(name)=?", name.downcase).exists?
+  end
 end

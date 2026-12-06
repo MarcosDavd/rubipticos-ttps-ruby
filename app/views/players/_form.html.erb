@@ -1,0 +1,30 @@
+<%= form_with model: player, url: player_path do |form| %>
+  <% if player.errors.any? %>
+    <div class="alert alert-danger" role="alert">
+      <ul class="mb-0">
+        <% player.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :name, class: "form-label" %>
+    <%= form.text_field :name, class: "form-control", required: true,
+          minlength: 3, maxlength: 20, autofocus: true %>
+    <div class="form-text">Entre 3 y 20 caracteres.</div>
+  </div>
+
+  <%= form.submit submit_text, class: "btn btn-primary w-100" %>
+<% end %>
+<% if player.errors.of_kind?(:name, :taken) %>
+  <% suggestion = Player.suggest_name(player.name) %>
+  <div class="alert alert-info mt-3 d-flex justify-content-between align-items-center">
+    <span>¿Qué tal <strong><%= suggestion %></strong>?</span>
+    <%= button_to "Usar este nombre", player_path,
+          method: player.persisted? ? :patch : :post,
+          params: { player: { name: suggestion } },
+          class: "btn btn-sm btn-outline-primary" %>
+  </div>
+<% end %>

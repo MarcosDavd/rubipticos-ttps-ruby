@@ -37,6 +37,33 @@
                 class: "nav-link #{'active' if current_page?(stats_path)}" %>
         </li>
       </ul>
+            <ul class="navbar-nav">
+        <% if current_player %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              <%= current_player.name %>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><%= link_to "Cambiar nombre", edit_player_path, class: "dropdown-item" %></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <%= button_to "Empezar como otro jugador", player_path,
+                      method: :delete,
+                      class: "dropdown-item text-danger",
+                      form: { data: { turbo_confirm: "Vas a empezar desde cero con un jugador nuevo. " \
+                                                     "Tu jugador actual no se puede recuperar: " \
+                                                     "su historial queda en la tabla, pero nadie podrá volver a jugar con él. " \
+                                                     "¿Continuar?" } } %>
+              </li>
+            </ul>
+          </li>
+        <% else %>
+          <li class="nav-item">
+            <%= link_to "Elegir nombre", new_player_path, class: "nav-link" %>
+          </li>
+        <% end %>
+      </ul>
     </div>
   </div>
 </nav>
