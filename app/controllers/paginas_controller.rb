@@ -5,5 +5,7 @@ class PaginasController < ApplicationController
   end
 
   def como_se_juega
+    @cryptic_types= CrypticType.order(:name)
+    @difficulties= Difficulty.order(:multiplier)
   end
 end
