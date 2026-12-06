@@ -1,7 +1,11 @@
 class PlayersController < ApplicationController
   allow_unauthenticated_access
   before_action :redirect_if_player, only: %i[new create]
-  before_action :require_player, only: %i[edit update destroy]
+  before_action :require_player, only: %i[edit update destroy show]
+
+  def show
+    @player=current_player
+  end
   def new
     @player=Player.new
   end

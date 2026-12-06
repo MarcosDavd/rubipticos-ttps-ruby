@@ -31,4 +31,11 @@ class Player < ApplicationRecord
   def self.name_taken?(name)
     where("lower(name)=?", name.downcase).exists?
   end
+  def played_today?
+    last_played_on == Date.current
+  end
+
+  def streak_bonus
+    [ 1 + ScoreCalculator:: STREAK_BONUS * active_streak, ScoreCalculator::MAX_STREAK_FACTOR ].min
+  end
 end

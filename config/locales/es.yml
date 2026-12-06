@@ -19,3 +19,7 @@ es:
       too_short: "debe tener al menos %{count} caracteres"
       inclusion: "no es valido"
       invalid: "no es valido"
+  date:
+    formats:
+      long: "%-d de %B de %Y"
+    month_names: [~, enero, febrero, marzo, abril, mayo, junio, julio, agosto, septiembre, octubre, noviembre, diciembre]
