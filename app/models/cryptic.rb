@@ -23,7 +23,8 @@ class Cryptic < ApplicationRecord
 
     errors.add(:enumeration, "debe coincidir con el largo de la respuesta")
   end
-    def fragments_appear_in_clue
+  
+  def fragments_appear_in_clue
     return if clue.blank?
 
     {
@@ -38,7 +39,9 @@ class Cryptic < ApplicationRecord
       end
     end
   end
-    def double_definition_rules
+
+  def double_definition_rules
+  
     return unless cryptic_type&.code == "doble_definicion"
 
     if Array(definitions).length != 2
@@ -49,7 +52,8 @@ class Cryptic < ApplicationRecord
       errors.add(:indicators, "deben estar vacíos para una doble definición")
     end
   end
-    def oculta_answer_in_material
+
+  def oculta_answer_in_material
     return unless cryptic_type&.code == "oculta"
     return if answer.blank?
 
@@ -66,7 +70,8 @@ class Cryptic < ApplicationRecord
     text = text.gsub("n\u0303", "ñ")
     text.gsub(/\p{Mn}/, "")
   end
-    def anagram_material_matches_answer
+  
+  def anagram_material_matches_answer
     return unless cryptic_type&.code == "anagrama"
     return if answer.blank?
 
@@ -77,22 +82,38 @@ class Cryptic < ApplicationRecord
 
     errors.add(:material, "debe tener las mismas letras que la respuesta para un anagrama")
   end
-    def word_ending_material_matches_answer
+
+  def word_ending_material_matches_answer
+  
     wordplay_type = cryptic_type&.code
+  
     return unless %w[iniciales finales].include?(wordplay_type)
+  
     return if answer.blank?
 
-    words = normalize_wordplay_text(Array(material).join(" ")).scan(/\p{L}+/)
+    # Tuve que agregar esto porque me rechazaba un criptico que tenia "y" en un enunciado y procesaba mal la respuesta.
+    stopwords = %w[y e o u]
+    words = normalize_wordplay_text(Array(material).join(" "))
+              .scan(/\p{L}+/)
+              .reject { |w| stopwords.include?(w) }
+
+    # words = normalize_wordplay_text(Array(material).join(" ")).scan(/\p{L}+/)
     answer_letters = normalize_wordplay_text(answer).scan(/\p{L}/)
 
     material_letters =
-      if wordplay_type == "iniciales"
+      if wordplay_type == CrypticType::INICIALES
         words.map { |word| word[0] }
       else
         words.map { |word| word[-1] }
       end
 
-    return if material_letters == answer_letters
+      material_word = material_letters.join
+      answer_word = answer_letters.join
+
+      # Refactor : material_word tiene todas las letras iniciales o finales, entonces hay que preguntar si la respuesta esta dentro 
+      # de esa cadena.
+      puts(material_word)
+      return if material_word.include?(answer_word)
 
     errors.add(:material, "debe formar la respuesta con las letras #{wordplay_type}")
   end

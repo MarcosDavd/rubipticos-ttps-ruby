@@ -11,9 +11,9 @@ class StatsService
     scope.where(column => start_date.beginning_of_day..end_date.end_of_day)
   end
 
-  def self.user_registrations_by_month(from = nil, to = nil)
-    users = filter_by_period(User.all, :created_at, from, to)
-    counts = users.group("strftime('%Y-%m', users.created_at)").count
+  def self.players_registrations_by_month(from = nil, to = nil)
+    players = filter_by_period(Player.all, :created_at, from, to)
+    counts = players.group("strftime('%Y-%m', players.created_at)").count
 
     return counts.sort.to_h if from.blank? || to.blank?
 

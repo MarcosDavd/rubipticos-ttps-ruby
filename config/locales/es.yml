@@ -9,6 +9,19 @@ es:
         active: "Estado"
       player:
         name: "Nombre"
+      cryptic:
+        cryptic_type: "Tipo de críptico"
+        difficulty: "Dificultad"
+    errors:
+      models:
+        cryptic:
+          attributes:
+            cryptic_type:
+              required: "inválido"
+            difficulty:
+              required: "inválido"
+      messages:
+        required: "es obligatorio"
   errors:
     format: "%{attribute}: %{message}"
     messages:
@@ -16,6 +29,6 @@ es:
       taken: "ya esta registrado"
       confirmation: "no coincide"
       too_long: "no puede superar los %{count} caracteres"
-      too_short: "debe tener al menos %{count} caracteres"
+      too_short: "debe tener al menos los %{count} caracteres"
       inclusion: "no es valido"
       invalid: "no es valido"
