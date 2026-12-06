@@ -247,3 +247,25 @@
     border-color: var(--stats-border);
     color-scheme: dark;
   }
+  .cryptics-filters .form-control,
+.cryptics-filters .form-select {
+  color: #f8f9fa;
+  background-color: #2b3035;
+  border-color: #495057;
+  color-scheme: dark;
+}
+
+.cryptics-filters .form-control::placeholder {
+  color: #adb5bd;
+}
+
+.cryptics-filters .form-select option {
+  color: #f8f9fa;
+  background-color: #2b3035;
+}
+
+.cryptics-filters .form-control:focus,
+.cryptics-filters .form-select:focus {
+  border-color: #75c7ff;
+  box-shadow: 0 0 0 0.25rem rgb(117 199 255 / 25%);
+}

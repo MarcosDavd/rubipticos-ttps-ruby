@@ -1,0 +1,88 @@
+<main class="container py-5">
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h1 class="mb-2">Estadísticas del críptico</h1>
+      <p class="text-body-secondary">ID: <%= @cryptic.source_id %></p>
+    </div>
+    <%= link_to "Volver al catálogo", admin_cryptics_path,
+      class: "btn btn-outline-light" %>
+  </div>
+    <div class="card bg-dark text-light border-info shadow-sm rounded-3 mb-4">
+  <div class="card-body text-center py-5 px-4">
+    <p class="small text-uppercase text-info fw-bold mb-3">
+      Enunciado del críptico
+    </p>
+
+    <h2 class="display-6 fw-bold mb-4"><%= @cryptic.clue %></h2>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3 text-info fw-semibold">
+      <span>
+        Enumeración:
+        <strong class="text-light"><%= @cryptic.enumeration %></strong>
+      </span>
+      <span>
+        Tipo:
+        <strong class="text-light"><%= @cryptic.cryptic_type.name %></strong>
+      </span>
+      <span>
+        Dificultad:
+        <strong class="text-light"><%= @cryptic.difficulty.name %></strong>
+      </span>
+    </div>
+  </div>
+</div>
+  <% if @statistics[:played_count].zero? %>
+    <div class="alert alert-info">
+      Todavía no hay partidas iniciadas para este críptico.
+    </div>
+  <% end %>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card h-100 bg-dark text-light border-secondary">
+        <div class="card-body text-center">
+          <h2 class="h5">Veces jugado</h2>
+          <p class="display-6"><%= @statistics[:played_count] %></p>
+          <p class="mb-0 text-body-secondary">Partidas iniciadas</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 bg-dark text-light border-secondary">
+        <div class="card-body text-center">
+          <h2 class="h5">Porcentaje resuelto</h2>
+          <% if @statistics[:solved_percentage].nil? %>
+            <p class="mb-0">Sin partidas finalizadas</p>
+          <% else %>
+            <p class="display-6">
+              <%= number_to_percentage(@statistics[:solved_percentage], precision: 1) %>
+            </p>
+            <p class="mb-0 text-body-secondary">
+              <%= @statistics[:won_count] %> de
+              <%= @statistics[:finished_count] %> partidas finalizadas
+            </p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card h-100 bg-dark text-light border-secondary">
+        <div class="card-body text-center">
+          <h2 class="h5">Tiempo promedio para resolver</h2>
+          <% if @statistics[:average_resolution_seconds].nil? %>
+            <p class="mb-0">Sin victorias registradas</p>
+          <% else %>
+            <p class="display-6">
+              <%= number_with_precision(
+                @statistics[:average_resolution_seconds], precision: 1
+              ) %> s
+            </p>
+            <p class="mb-0 text-body-secondary">Promedio de partidas ganadas</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

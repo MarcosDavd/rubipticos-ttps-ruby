@@ -9,42 +9,68 @@
     <div class="alert alert-danger"><%= flash[:alert] %></div>
   <% end %>
 
-  <%= form_with url: admin_cryptics_path, method: :get, local: true, class: "row g-3 mb-4" do |form| %>
+  <%= form_with(
+    url: admin_cryptics_path,
+    method: :get,
+    local: true,
+    class: "row g-3 mb-4 cryptics-filters",
+    data: { bs_theme: "dark" }
+  ) do |form| %>
     <div class="col-md-4">
-      <%= form.label :q, "Buscar por ID, enunciado o respuesta", class: "form-label" %>
+      <%= form.label(
+        :q,
+        "Buscar por ID, enunciado o respuesta",
+        class: "form-label"
+      ) %>
       <%= form.search_field :q, value: params[:q], class: "form-control" %>
     </div>
 
     <div class="col-md-2">
       <%= form.label :active, "Estado", class: "form-label" %>
-      <%= form.select :active,
+      <%= form.select(
+        :active,
         [["Todos", ""], ["Activos", "true"], ["Desactivados", "false"]],
         { selected: params[:active] },
-        class: "form-select" %>
+        class: "form-select"
+      ) %>
     </div>
 
     <div class="col-md-3">
       <%= form.label :cryptic_type_id, "Tipo", class: "form-label" %>
-      <%= form.collection_select :cryptic_type_id, @cryptic_types, :id, :name,
+      <%= form.collection_select(
+        :cryptic_type_id,
+        @cryptic_types,
+        :id,
+        :name,
         { include_blank: "Todos los tipos", selected: params[:cryptic_type_id] },
-        class: "form-select" %>
+        class: "form-select"
+      ) %>
     </div>
 
     <div class="col-md-3">
       <%= form.label :difficulty_id, "Dificultad", class: "form-label" %>
-      <%= form.collection_select :difficulty_id, @difficulties, :id, :name,
+      <%= form.collection_select(
+        :difficulty_id,
+        @difficulties,
+        :id,
+        :name,
         { include_blank: "Todas las dificultades", selected: params[:difficulty_id] },
-        class: "form-select" %>
+        class: "form-select"
+      ) %>
     </div>
 
     <div class="col-12">
       <%= form.submit "Filtrar", class: "btn btn-primary" %>
-      <%= link_to "Limpiar filtros", admin_cryptics_path, class: "btn btn-outline-secondary" %>
+      <%= link_to(
+        "Limpiar filtros",
+        admin_cryptics_path,
+        class: "btn btn-outline-secondary"
+      ) %>
     </div>
   <% end %>
 
   <% if @cryptics.any? %>
-   <div class="table-responsive rounded-3 border border-secondary">
+    <div class="table-responsive rounded-3 border border-secondary">
       <table class="table table-dark table-hover align-middle mb-0">
         <thead>
           <tr>
@@ -54,6 +80,7 @@
             <th>Tipo</th>
             <th>Dificultad</th>
             <th>Estado</th>
+            <th>Estadísticas</th>
             <th>Acción</th>
           </tr>
         </thead>
@@ -66,17 +93,30 @@
               <td><%= cryptic.cryptic_type.name %></td>
               <td><%= cryptic.difficulty.name %></td>
               <td><%= cryptic.active? ? "Activo" : "Desactivado" %></td>
+              <td class="text-center">
+                <%= link_to(
+                  "Ver",
+                  statistics_admin_cryptic_path(cryptic),
+                  class: "btn btn-sm btn-outline-info"
+                ) %>
+              </td>
               <td>
                 <% if cryptic.active? %>
-                  <%= button_to "Desactivar", deactivate_admin_cryptic_path(cryptic),
+                  <%= button_to(
+                    "Desactivar",
+                    deactivate_admin_cryptic_path(cryptic),
                     method: :patch,
                     params: @filter_params,
-                    class: "btn btn-sm btn-outline-danger" %>
+                    class: "btn btn-sm btn-outline-danger"
+                  ) %>
                 <% else %>
-                  <%= button_to "Activar", activate_admin_cryptic_path(cryptic),
-                      method: :patch,
-                      params: @filter_params,
-                      class: "btn btn-sm btn-outline-success" %>
+                  <%= button_to(
+                    "Activar",
+                    activate_admin_cryptic_path(cryptic),
+                    method: :patch,
+                    params: @filter_params,
+                    class: "btn btn-sm btn-outline-success"
+                  ) %>
                 <% end %>
               </td>
             </tr>
@@ -84,7 +124,10 @@
         </tbody>
       </table>
     </div>
-    <%== @pagy.series_nav(:bootstrap, classes: "pagination pagination-sm justify-content-center") if @pagy.last > 1 %>
+    <%== @pagy.series_nav(
+      :bootstrap,
+      classes: "pagination pagination-sm justify-content-center"
+    ) if @pagy.last > 1 %>
   <% else %>
     <p>No se encontraron crípticos con esos filtros.</p>
   <% end %>

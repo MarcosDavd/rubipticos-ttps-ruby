@@ -32,7 +32,7 @@ class StatsServiceTest < ActiveSupport::TestCase
       Date.new(2026, 12, 2)
     )
 
-    assert_equal [[cryptics(:toro), 1]], results
+    assert_equal [ [ cryptics(:toro), 1 ] ], results
   end
 
   test "calculates selected player's percentage of active cryptics solved in the period" do
@@ -46,4 +46,47 @@ class StatsServiceTest < ActiveSupport::TestCase
     assert_equal 2, result[:total_count]
     assert_equal 50.0, result[:percentage]
   end
+  test "calculates statistics for a cryptic" do
+  cryptic = cryptics(:toro)
+
+  Game.create!(
+    player: players(:two),
+    cryptic: cryptic,
+    status: Game::STATUSES[:lost],
+    started_at: 2.minutes.ago,
+    finished_at: Time.current,
+    attempts_count: 5,
+    hints_used: 0,
+    duration_seconds: 120,
+    points: 0
+  )
+
+  statistics = StatsService.cryptic_statistics(cryptic)
+
+  assert_equal 2, statistics[:played_count]
+  assert_equal 2, statistics[:finished_count]
+  assert_equal 1, statistics[:won_count]
+  assert_equal 50.0, statistics[:solved_percentage]
+  assert_equal 45.0, statistics[:average_resolution_seconds]
+end
+
+test "returns no resolution metrics when there are no finished games" do
+  cryptic = cryptics(:camisa)
+
+  Game.create!(
+    player: players(:one),
+    cryptic: cryptic,
+    status: Game::STATUSES[:pending],
+    attempts_count: 0,
+    hints_used: 0,
+    points: 0
+  )
+
+  statistics = StatsService.cryptic_statistics(cryptic)
+
+  assert_equal 1, statistics[:played_count]
+  assert_equal 0, statistics[:finished_count]
+  assert_nil statistics[:solved_percentage]
+  assert_nil statistics[:average_resolution_seconds]
+end
 end

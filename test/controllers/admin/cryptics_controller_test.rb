@@ -166,4 +166,14 @@ end
     assert_response :success
     assert_select "tbody tr", count: 1
   end
+  test "admin can view statistics for a cryptic" do
+  sign_in_as(@admin)
+
+  get statistics_admin_cryptic_path(cryptics(:toro))
+
+  assert_response :success
+  assert_includes response.body, "Estadísticas del críptico"
+  assert_includes response.body, "Veces jugado"
+  assert_includes response.body, "Tiempo promedio para resolver"
+end
 end

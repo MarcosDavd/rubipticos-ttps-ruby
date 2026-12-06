@@ -17,6 +17,7 @@ Rails.application.routes.draw do
       member do
         patch :activate
         patch :deactivate
+        get :statistics
       end
     end
   end
