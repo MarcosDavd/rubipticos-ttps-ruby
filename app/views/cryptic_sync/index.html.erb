@@ -29,7 +29,26 @@
   <section class="card bg-dark text-light border-secondary mb-4">
     <div class="card-body">
       <h2 class="h5 card-title">Catálogo configurado</h2>
-      <p class="mb-0 text-break"><%= @settings.source_url %></p>
+      <%= form_with model: @settings, url: admin_synchronization_settings_path, method: :patch do |form| %>
+        <div class="mb-3">
+          <%= form.label :source_url, "URL del catálogo", class: "form-label" %>
+          <%= form.url_field :source_url,
+            required: true,
+            class: "form-control bg-dark text-light border-secondary" %>
+        </div>
+
+        <% if @settings.errors.any? %>
+          <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+              <% @settings.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <%= form.submit "Guardar URL", class: "btn btn-outline-light" %>
+      <% end %>
     </div>
   </section>
 

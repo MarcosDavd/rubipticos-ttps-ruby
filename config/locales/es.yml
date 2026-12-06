@@ -17,9 +17,9 @@ es:
         cryptic:
           attributes:
             cryptic_type:
-              required: "debe seleccionarse"
+              required: "inválido"
             difficulty:
-              required: "debe seleccionarse"
+              required: "inválido"
       messages:
         required: "es obligatorio"
   errors:

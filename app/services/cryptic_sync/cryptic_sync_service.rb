@@ -15,20 +15,21 @@ module CrypticSync
       payload = fetch_data(@source_url)
       remote_version = payload.fetch("version")
       
-      # Valida si la version remota es la misma que la última sincronización.
-      if unchanged_version?(remote_version)
-        return Synchronization.create!(
-          user: @user,
-          version: remote_version,
-          status: "unchanged"
-          )
-        end
+      # Valida que sea la version vigente
+      unless validate_version?(remote_version)
+        raise "La versión del catálogo configurado esta desactualizada."
+      end
 
+      # Valida si la version remota es la misma que la última sincronización.
+      if unchanged_version?(remote_version) 
+        return Synchronization.create!(user: @user,version: remote_version,status: "unchanged")
+      end
+      
       items = extract_items(payload)
 
       stats = process_items(items)
 
-      deactivated = test_catalogue? ? 0 : deactivate_missing(stats[:seen_source_ids])
+      deactivated = deactivate_missing(stats[:seen_source_ids])
 
       Synchronization.create!(
         user: @user,
@@ -65,6 +66,16 @@ module CrypticSync
       last_success.present? && last_success.version == remote_version
     end
 
+    def validate_version?(remote_version)
+      
+      payload = fetch_data(Setting::VERSION_URL)
+      local_version = payload["version"]
+
+      return false if local_version.blank?
+
+      local_version == remote_version
+    end
+
     def process_items(items)
       created = 0
       updated = 0
@@ -87,6 +98,7 @@ module CrypticSync
         received_source_ids << source_id if source_id.present?
 
         # Si no existe el criptico nuevo lo crea
+        # Cuando lo crea saltan las validaciones de cryptic.
         cryptic = Cryptic.find_by(source_id: source_id) || Cryptic.new(source_id: source_id)
         was_persisted = cryptic.persisted?
 
@@ -131,10 +143,6 @@ module CrypticSync
       scope = Cryptic.where(active: true)
       scope = scope.where.not(source_id: seen_source_ids) if seen_source_ids.any?
       scope.update_all(active: false, updated_at: Time.current)
-    end
-
-    def test_catalogue?
-      URI.parse(@source_url).path.end_with?("/cryptics_with_errors.json")
     end
 
     def fetch_data(url_string)
