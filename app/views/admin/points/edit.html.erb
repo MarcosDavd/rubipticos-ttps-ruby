@@ -3,9 +3,6 @@
     <header class="mb-4">
       <p class="text-warning text-uppercase small fw-semibold mb-2">Configuración</p>
       <h1 class="display-6 fw-bold mb-0">Puntajes</h1>
-      <p class="text-white-50 mt-2 mb-0">
-        Los cambios solo afectan a las partidas que se resuelvan de ahora en más.
-      </p>
     </header>
 
     <% if flash[:notice].present? %>
@@ -18,13 +15,12 @@
       </div>
     <% end %>
 
-    <%= form_with url: admin_points_path, method: :patch do |form| %>
+    <%= form_with url: admin_points_path, method: :patch, html: { novalidate:true } do |form| %>
       <div class="row g-4">
         <div class="col-lg-7">
           <div class="card bg-dark text-light border-secondary h-100">
             <div class="card-body">
-              <h2 class="h5 mb-1">Puntos por tipo</h2>
-              <p class="small text-white-50">Entero entre 10 y 1000.</p>
+              <h2 class="h5 mb-3">Puntos por tipo</h2>
 
               <% @cryptic_types.each do |type| %>
                 <div class="row align-items-center mb-2">
@@ -45,9 +41,7 @@
         <div class="col-lg-5">
           <div class="card bg-dark text-light border-secondary h-100">
             <div class="card-body">
-              <h2 class="h5 mb-1">Multiplicador por dificultad</h2>
-              <p class="small text-white-50">Mayor que 0 y hasta 5.</p>
-
+              <h2 class="h5 mb-3">Multiplicador por dificultad</h2>
               <% @difficulties.each do |difficulty| %>
                 <div class="row align-items-center mb-2">
                   <%= label_tag "difficulties_#{difficulty.id}_multiplier", difficulty.name, class: "col-6 col-form-label" %>
