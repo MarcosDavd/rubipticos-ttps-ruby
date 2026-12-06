@@ -20,6 +20,16 @@ Rails.application.routes.draw do
         get :statistics
       end
     end
+    resources :players, only: %i[index] do
+      member do
+        patch :block
+        patch :unblock
+      end
+
+      collection do
+        patch :reset
+      end
+    end
   end
   scope path: "admin", as: "admin" do
     patch "synchronizations/settings",
