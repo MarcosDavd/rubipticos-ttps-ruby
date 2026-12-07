@@ -1,0 +1,105 @@
+<h1>Partida ##<%= @game.id %></h1>
+
+<% if flash[:notice] %>
+  <p style="color: green;"><%= flash[:notice] %></p>
+<% end %>
+<% if flash[:alert] %>
+  <p style="color: red;"><%= flash[:alert] %></p>
+<% end %>
+
+<p>
+  <strong>Estado:</strong> <%= @game.status %> |
+  <strong>Dificultad:</strong> <%= @game.cryptic.difficulty&.name %> |
+  <strong>Tiempo oficial (servidor):</strong> <span id="server-elapsed"><%= @elapsed_seconds %></span> s
+</p>
+
+<% if @game.pending? %>
+  <p>La partida está asignada. Presioná <strong>Jugar</strong> para arrancar el cronómetro y ver el críptico.</p>
+  <%= button_to "Jugar", start_game_path(@game), method: :patch %>
+<% else %>
+  <hr>
+  <h2>Críptico</h2>
+  <p><strong>Enunciado:</strong> <%= @game.cryptic.clue %></p>
+  <p><strong>Enumeración:</strong> <%= @game.cryptic.enumeration %></p>
+  <p>
+    <strong>Intentos usados:</strong> <%= @game.attempts_count %> / <%= Game::MAX_ATTEMPTS %>
+    (Restantes: <%= @remaining_attempts %>)
+  </p>
+  <p><strong>Pistas usadas:</strong> <%= @game.hints_used %> / <%= Game::MAX_HINTS %></p>
+
+  <hr>
+  <h2>Pistas escalonadas</h2>
+  <% if @revealed_hints.any? %>
+    <ol>
+      <% @revealed_hints.each do |hint_item| %>
+        <li>
+          <strong><%= hint_item[:label] %>:</strong>
+          <% if hint_item[:value].is_a?(Hash) %>
+            Indicadores: <%= Array(hint_item[:value][:indicators]).join(", ") %> |
+            Material: <%= Array(hint_item[:value][:material]).join(", ") %>
+          <% elsif hint_item[:value].is_a?(Array) %>
+            <%= hint_item[:value].join(", ") %>
+          <% else %>
+            <%= hint_item[:value] %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <p>Todavía no pediste pistas.</p>
+  <% end %>
+
+  <% if @game.in_progress? && @game.hints_used < Game::MAX_HINTS %>
+    <%= button_to "Pedir pista (#{@game.hints_used + 1}/#{Game::MAX_HINTS})", hint_game_path(@game), method: :post %>
+  <% end %>
+
+  <% if @game.in_progress? %>
+    <hr>
+    <h2>Enviar respuesta</h2>
+    <%= form_with url: answer_game_path(@game), method: :post, local: true do %>
+      <div>
+        <%= label_tag :answer, "Tu respuesta:" %>
+        <%= text_field_tag :answer, nil, autocomplete: "off", autofocus: true %>
+      </div>
+      <div style="margin-top: 8px;">
+        <%= submit_tag "Enviar respuesta" %>
+      </div>
+    <% end %>
+
+    <div style="margin-top: 16px;">
+      <%= button_to "Rendirse", surrender_game_path(@game), method: :patch %>
+    </div>
+  <% else %>
+    <hr>
+    <h2>Resultado final</h2>
+    <p><strong>Estado final:</strong> <%= @game.status %></p>
+    <p><strong>Duración oficial:</strong> <%= @game.elapsed_seconds %> s</p>
+    <p><strong>Puntos:</strong> <%= @game.points %></p>
+    <p><strong>Respuesta:</strong> <%= @game.cryptic.answer %></p>
+    <p><strong>Explicación:</strong> <%= @game.cryptic.explanation %></p>
+
+    <% if @share_text.present? %>
+      <h3>Compartir en WhatsApp</h3>
+      <pre style="background: #f4f4f4; padding: 10px;"><%= @share_text %></pre>
+    <% end %>
+
+    <div style="margin-top: 12px;">
+      <%= link_to "Jugar otra partida", new_game_path %>
+    </div>
+  <% end %>
+<% end %>
+
+<!-- Cronómetro visual simple en el cliente; el tiempo oficial siempre se calcula en el servidor -->
+<script>
+  (() => {
+    const running = <%= @game.in_progress? %>;
+    const el = document.getElementById("server-elapsed");
+    if (!running || !el) return;
+
+    let seconds = parseInt(el.textContent, 10) || 0;
+    setInterval(() => {
+      seconds += 1;
+      el.textContent = seconds;
+    }, 1000);
+  })();
+</script>

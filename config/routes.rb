@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resource :session
   resource :player, only: %i[new create edit update destroy show]
   resources :passwords, param: :token
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   namespace :admin do
     resources :users, only: %i[index new create edit update] do
@@ -34,6 +35,7 @@ Rails.application.routes.draw do
       end
     end
   end
+
   scope path: "admin", as: "admin" do
     patch "synchronizations/settings",
           to: "cryptic_sync#update_settings",
@@ -43,6 +45,19 @@ Rails.application.routes.draw do
               only: %i[index show create]
     resources :stats, only: %i[index]
   end
+
+  resources :stats, only: %i[index]
+
+  resources :games, only: %i[new create show] do
+    member do
+      patch :start
+      post :hint
+      post :answer
+      patch :surrender
+    end
+  end
+
+
   # resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

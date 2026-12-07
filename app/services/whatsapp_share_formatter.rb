@@ -9,18 +9,16 @@ class WhatsappShareFormatter
   def self.format(game)
     return "" unless game
 
-    status_text = STATUS_LABELS.fetch(game.try(:status).to_s, "En curso")
-    difficulty_text = game.try(:difficulty).to_s.capitalize
-    elapsed = game.respond_to?(:elapsed_seconds) ? game.elapsed_seconds : 0
-    attempts = game.try(:attempts_count).to_i
-    hints = game.try(:hints_used).to_i
-    score = game.try(:score).to_i
+    status_text = STATUS_LABELS.fetch(game.status.to_s, "En curso")
+    difficulty_name = game.cryptic&.difficulty&.name || game.cryptic&.difficulty&.code.to_s.capitalize
+    elapsed = game.elapsed_seconds
+    daily_tag = game.daily? ? " (Diario x2)" : ""
 
     # Nunca incluye la respuesta del críptico
     [
-      "Rubípticos (#{difficulty_text}) - #{status_text}",
-      "Tiempo: #{elapsed}s | Intentos: #{attempts}/5 | Pistas: #{hints}/4",
-      "Puntos: #{score}"
+      "Rubípticos (#{difficulty_name}#{daily_tag}) - #{status_text}",
+      "Tiempo: #{elapsed}s | Intentos: #{game.attempts_count}/5 | Pistas: #{game.hints_used}/4",
+      "Puntos: #{game.points}"                                                           # "Puntos: #{score}"
     ].join("\n")
   end
 end

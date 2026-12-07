@@ -23,7 +23,7 @@ class Cryptic < ApplicationRecord
 
     errors.add(:enumeration, "debe coincidir con el largo de la respuesta")
   end
-  
+
   def fragments_appear_in_clue
     return if clue.blank?
 
@@ -41,7 +41,6 @@ class Cryptic < ApplicationRecord
   end
 
   def double_definition_rules
-  
     return unless cryptic_type&.code == "doble_definicion"
 
     if Array(definitions).length != 2
@@ -70,7 +69,7 @@ class Cryptic < ApplicationRecord
     text = text.gsub("n\u0303", "ñ")
     text.gsub(/\p{Mn}/, "")
   end
-  
+
   def anagram_material_matches_answer
     return unless cryptic_type&.code == "anagrama"
     return if answer.blank?
@@ -84,11 +83,10 @@ class Cryptic < ApplicationRecord
   end
 
   def word_ending_material_matches_answer
-  
     wordplay_type = cryptic_type&.code
-  
+
     return unless %w[iniciales finales].include?(wordplay_type)
-  
+
     return if answer.blank?
 
     # Tuve que agregar esto porque me rechazaba un criptico que tenia "y" en un enunciado y procesaba mal la respuesta.
@@ -110,7 +108,7 @@ class Cryptic < ApplicationRecord
       material_word = material_letters.join
       answer_word = answer_letters.join
 
-      # Refactor : material_word tiene todas las letras iniciales o finales, entonces hay que preguntar si la respuesta esta dentro 
+      # Refactor : material_word tiene todas las letras iniciales o finales, entonces hay que preguntar si la respuesta esta dentro
       # de esa cadena.
       puts(material_word)
       return if material_word.include?(answer_word)
