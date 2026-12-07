@@ -14,9 +14,18 @@ module CurrentPlayer
   end
 
   def require_player
-    return if current_player
-    session[:return_to_after_player]=request.url if request.get?
-    redirect_to new_player_path, alert: "Elegi un nombre para jugar"
+    player = current_player
+
+    unless player
+      session[:return_to_after_player] = request.url if request.get?
+      redirect_to new_player_path, alert: "Elegí un nombre para jugar"
+      return
+    end
+
+    return unless player.blocked?
+    end_player_session
+    redirect_to new_player_path,
+                alert: "Este jugador está bloqueado. Elegí otro nombre."
   end
 
   def start_player_session(player)

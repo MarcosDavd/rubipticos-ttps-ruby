@@ -5,6 +5,7 @@ require "uri"
 module CrypticSync
   class CrypticSyncService
     TIMEOUT = 10
+    VERSION_URL = "https://ecorrons.github.io/cryptics-api/v1/version.json"
 
     def initialize(user: nil, source_url: nil)
       @user = user
@@ -14,17 +15,17 @@ module CrypticSync
     def call
       payload = fetch_data(@source_url)
       remote_version = payload.fetch("version")
-      
-      # Valida que sea la version vigente
+
+      # Valida si la versión es la vigente
       unless validate_version?(remote_version)
         raise "La versión del catálogo configurado esta desactualizada."
       end
 
       # Valida si la version remota es la misma que la última sincronización.
-      if unchanged_version?(remote_version) 
-        return Synchronization.create!(user: @user,version: remote_version,status: "unchanged")
+      if unchanged_version?(remote_version)
+        return Synchronization.create!(user: @user, version: remote_version, status: "unchanged")
       end
-      
+
       items = extract_items(payload)
 
       stats = process_items(items)
@@ -59,16 +60,8 @@ module CrypticSync
       raise "Formato JSON inesperado en el catálogo"
     end
 
-    def unchanged_version?(remote_version)
-      return false if remote_version.blank?
-
-      last_success = Synchronization.where(status: "success").order(created_at: :desc).first
-      last_success.present? && last_success.version == remote_version
-    end
-
     def validate_version?(remote_version)
-      
-      payload = fetch_data(Setting::VERSION_URL)
+      payload = fetch_data(VERSION_URL)
       local_version = payload["version"]
 
       return false if local_version.blank?
@@ -76,23 +69,29 @@ module CrypticSync
       local_version == remote_version
     end
 
+    def unchanged_version?(remote_version)
+      return false if remote_version.blank?
+
+      last_success = Synchronization.where(status: "success").order(created_at: :desc).first
+      last_success.present? && last_success.version == remote_version
+    end
+
     def process_items(items)
       created = 0
       updated = 0
-      rejected = []  
-      seen_source_ids = [] 
-      received_source_ids = [] 
+      rejected = []
+      seen_source_ids = []
+      received_source_ids = []
 
       items.each_with_index do |raw, idx|
-        
         unless raw.is_a?(Hash)
-          rejected << { id: "item-#{idx}", reasons: ["Elemento JSON inválido"] }
+          rejected << { id: "item-#{idx}", reasons: [ "Elemento JSON inválido" ] }
           next
         end
 
         source_id = raw["id"].to_s.strip
         if source_id.present? && received_source_ids.include?(source_id)
-          rejected << { id: source_id, reasons: ["ID duplicado en el catálogo"] }
+          rejected << { id: source_id, reasons: [ "ID duplicado en el catálogo" ] }
           next
         end
         received_source_ids << source_id if source_id.present?
