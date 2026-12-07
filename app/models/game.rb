@@ -11,6 +11,14 @@ STATUSES = {
   surrendered: "surrendered"  # Juego rendido, se ridiò
 }.freeze  # Este diccionario no se puede modificar, es para mostrar en la vista y en el whatsapp share formatter
 
+STATUS_LABELS = {
+  STATUSES[:pending] => "Pendiente",
+  STATUSES[:in_progress] => "En curso",
+  STATUSES[:won] => "Resuelta",
+  STATUSES[:lost] => "Perdida",
+  STATUSES[:surrendered] => "Rendida"
+}.freeze
+
   belongs_to :player
   belongs_to :cryptic
 
@@ -183,6 +191,10 @@ STATUSES = {
 
   def finished?
     [ STATUSES[:won], STATUSES[:lost], STATUSES[:surrendered] ].include?(status)
+  end
+
+  def status_label
+    STATUS_LABELS.fetch(status, "Desconocido")
   end
 
   private
