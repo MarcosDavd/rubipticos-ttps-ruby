@@ -1,97 +1,154 @@
-<h1>Partida ##<%= @game.id %></h1>
+<%
+  status_badge_class = {
+    Game::STATUSES[:pending] => "text-bg-secondary",
+    Game::STATUSES[:in_progress] => "text-bg-primary",
+    Game::STATUSES[:won] => "text-bg-success",
+    Game::STATUSES[:lost] => "text-bg-danger",
+    Game::STATUSES[:surrendered] => "text-bg-warning"
+  }.fetch(@game.status, "text-bg-secondary")
+%>
 
-<p>
-  <strong>Estado:</strong> <%= @game.status_label %> |
-  <strong>Dificultad:</strong> <%= @game.cryptic.difficulty&.name %> |
-  <strong>Tiempo oficial (servidor):</strong> <span id="server-elapsed"><%= @elapsed_seconds %></span> s
-</p>
+<section class="py-3">
+  <header class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <p class="text-primary text-uppercase small fw-semibold mb-2">Partida</p>
+      <h1 class="fw-bold mb-0">Partida #<%= @game.id %></h1>
+    </div>
+    <span class="badge <%= status_badge_class %> fs-6"><%= @game.status_label %></span>
+  </header>
 
-<% if @game.pending? %>
-  <p>La partida está asignada. Presioná <strong>Jugar</strong> para arrancar el cronómetro y ver el críptico.</p>
-  <%= button_to "Jugar", start_game_path(@game), method: :patch %>
-<% else %>
-  <hr>
-  <h2>Críptico</h2>
-  <p><strong>Enunciado:</strong> <%= @game.cryptic.clue %></p>
-  <p><strong>Enumeración:</strong> <%= @game.cryptic.enumeration %></p>
-  <p>
-    <strong>Intentos usados:</strong> <%= @game.attempts_count %> / <%= Game::MAX_ATTEMPTS %>
-    (Restantes: <%= @remaining_attempts %>)
-  </p>
-  <p><strong>Pistas usadas:</strong> <%= @game.hints_used %> / <%= Game::MAX_HINTS %></p>
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <p class="small text-body-secondary mb-1">Dificultad</p>
+          <p class="h5 mb-0"><%= @game.cryptic.difficulty&.name %></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="card h-100 border-0 shadow-sm">
+        <div class="card-body">
+          <p class="small text-body-secondary mb-1">Tiempo oficial</p>
+          <p class="h5 mb-0"><span id="server-elapsed"><%= @elapsed_seconds %></span> s</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  <hr>
-  <h2>Pistas escalonadas</h2>
-  <% if @revealed_hints.any? %>
-    <ol>
-      <% @revealed_hints.each do |hint_item| %>
-        <li>
-          <strong><%= hint_item[:label] %>:</strong>
-          <% if hint_item[:value].is_a?(Hash) %>
-            Indicadores: <%= Array(hint_item[:value][:indicators]).join(", ") %> |
-            Material: <%= Array(hint_item[:value][:material]).join(", ") %>
-          <% elsif hint_item[:value].is_a?(Array) %>
-            <%= hint_item[:value].join(", ") %>
+  <% if @game.pending? %>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h4">¿Listo para empezar?</h2>
+        <p class="text-body-secondary">Al comenzar el cronómetro vas a ver el críptico y podrás empezar a resolverlo.</p>
+        <%= button_to "Jugar", start_game_path(@game), method: :patch, class: "btn btn-primary px-4" %>
+      </div>
+    </div>
+  <% else %>
+    <article class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <h2 class="h4 mb-0">Críptico</h2>
+          <span class="badge text-bg-light border fs-6"><%= @game.cryptic.enumeration %></span>
+        </div>
+        <p class="fs-5 mb-0"><%= @game.cryptic.clue %></p>
+      </div>
+    </article>
+
+    <% if @game.in_progress? %>
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <span><strong>Intentos:</strong> <%= @game.attempts_count %> / <%= Game::MAX_ATTEMPTS %></span>
+            <span class="text-body-secondary">Restantes: <%= @remaining_attempts %></span>
+            <span><strong>Pistas:</strong> <%= @game.hints_used %> / <%= Game::MAX_HINTS %></span>
+          </div>
+
+          <h2 class="h4 mb-3">Pistas</h2>
+          <% if @revealed_hints.any? %>
+            <ol class="list-group list-group-numbered mb-3">
+              <% @revealed_hints.each do |hint_item| %>
+                <li class="list-group-item">
+                  <strong><%= hint_item[:label] %>:</strong>
+                  <% if hint_item[:value].is_a?(Hash) %>
+                    Indicadores: <%= Array(hint_item[:value][:indicators]).join(", ") %> |
+                    Material: <%= Array(hint_item[:value][:material]).join(", ") %>
+                  <% elsif hint_item[:value].is_a?(Array) %>
+                    <%= hint_item[:value].join(", ") %>
+                  <% else %>
+                    <%= hint_item[:value] %>
+                  <% end %>
+                </li>
+              <% end %>
+            </ol>
           <% else %>
-            <%= hint_item[:value] %>
+            <p class="text-body-secondary">Todavía no pediste pistas.</p>
           <% end %>
-        </li>
-      <% end %>
-    </ol>
-  <% else %>
-    <p>Todavía no pediste pistas.</p>
-  <% end %>
 
-  <% if @game.in_progress? && @game.hints_used < Game::MAX_HINTS %>
-    <%= button_to "Pedir pista (#{@game.hints_used + 1}/#{Game::MAX_HINTS})", hint_game_path(@game), method: :post %>
-  <% end %>
+          <% if @game.hints_used < Game::MAX_HINTS %>
+            <%= button_to "Pedir pista (#{@game.hints_used + 1}/#{Game::MAX_HINTS})",
+              hint_game_path(@game),
+              method: :post,
+              class: "btn btn-outline-primary mb-4" %>
+          <% end %>
 
-  <% if @game.in_progress? %>
-    <hr>
-    <h2>Enviar respuesta</h2>
-    <%= form_with url: answer_game_path(@game), method: :post, local: true do %>
-      <div>
-        <%= label_tag :answer, "Tu respuesta:" %>
-        <%= text_field_tag :answer, nil, autocomplete: "off", autofocus: true %>
+          <hr>
+          <h2 class="h4 mb-3">Enviar respuesta</h2>
+          <%= form_with url: answer_game_path(@game), method: :post, local: true,
+            class: "row g-2 align-items-end" do %>
+            <div class="col-12 col-md">
+              <%= label_tag :answer, "Tu respuesta", class: "form-label" %>
+              <%= text_field_tag :answer, nil, autocomplete: "off", autofocus: true, class: "form-control" %>
+            </div>
+            <div class="col-12 col-md-auto">
+              <%= submit_tag "Enviar respuesta", class: "btn btn-primary w-100" %>
+            </div>
+          <% end %>
+
+          <div class="mt-3">
+            <%= button_to "Rendirse",
+              surrender_game_path(@game),
+              method: :patch,
+              class: "btn btn-outline-danger" %>
+          </div>
+        </div>
       </div>
-      <div style="margin-top: 8px;">
-        <%= submit_tag "Enviar respuesta" %>
+    <% else %>
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h4 mb-3">Resultado final</h2>
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Duración oficial</dt>
+            <dd class="col-sm-8"><%= @game.elapsed_seconds %> s</dd>
+            <dt class="col-sm-4">Puntos</dt>
+            <dd class="col-sm-8"><%= @game.points %></dd>
+            <dt class="col-sm-4">Respuesta</dt>
+            <dd class="col-sm-8"><%= @game.cryptic.answer %></dd>
+            <dt class="col-sm-4">Explicación</dt>
+            <dd class="col-sm-8"><%= @game.cryptic.explanation %></dd>
+          </dl>
+
+          <% if @share_text.present? %>
+            <section class="mt-4">
+              <h3 class="h5">Compartir resultado</h3>
+              <%= link_to "Compartir por WhatsApp",
+                "https://wa.me/?text=#{u(@share_text)}",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "btn btn-success" %>
+              <pre class="bg-body-tertiary rounded p-3 mt-3 mb-0 text-wrap"><%= @share_text %></pre>
+            </section>
+          <% end %>
+
+          <div class="mt-4">
+            <%= link_to "Jugar otra partida", new_game_path, class: "btn btn-primary" %>
+          </div>
+        </div>
       </div>
     <% end %>
-
-    <div style="margin-top: 16px;">
-      <%= button_to "Rendirse", surrender_game_path(@game), method: :patch %>
-    </div>
-  <% else %>
-    <hr>
-    <h2>Resultado final</h2>
-    <p><strong>Estado final:</strong> <%= @game.status_label %></p>
-    <p><strong>Duración oficial:</strong> <%= @game.elapsed_seconds %> s</p>
-    <p><strong>Puntos:</strong> <%= @game.points %></p>
-    <p><strong>Respuesta:</strong> <%= @game.cryptic.answer %></p>
-    <p><strong>Explicación:</strong> <%= @game.cryptic.explanation %></p>
-
-    <% if @share_text.present? %>
-      <section class="mt-4">
-        <h3>Compartir resultado</h3>
-        <%= link_to(
-          "Compartir por WhatsApp",
-          "https://wa.me/?text=#{u(@share_text)}",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class: "btn btn-success"
-        ) %>
-        <pre class="mt-3"><%= @share_text %></pre>
-      </section>
-    <% end %>
-
-    <div style="margin-top: 12px;">
-      <%= link_to "Jugar otra partida", new_game_path %>
-    </div>
   <% end %>
-<% end %>
+</section>
 
-<!-- Cronómetro visual simple en el cliente; el tiempo oficial siempre se calcula en el servidor -->
 <script>
   (() => {
     const running = <%= @game.in_progress? %>;
