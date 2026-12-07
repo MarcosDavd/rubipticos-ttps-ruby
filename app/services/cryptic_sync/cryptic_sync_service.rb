@@ -5,6 +5,7 @@ require "uri"
 module CrypticSync
   class CrypticSyncService
     TIMEOUT = 10
+    VERSION_URL = "https://ecorrons.github.io/cryptics-api/v1/version.json"
 
     def initialize(user: nil, source_url: nil)
       @user = user
@@ -15,6 +16,7 @@ module CrypticSync
       payload = fetch_data(@source_url)
       remote_version = payload.fetch("version")
 
+      # Valida si la versión es la vigente
       unless validate_version?(remote_version)
         raise "La versión del catálogo configurado esta desactualizada."
       end
@@ -59,7 +61,7 @@ module CrypticSync
     end
 
     def validate_version?(remote_version)
-      payload = fetch_data(Setting::VERSION_URL)
+      payload = fetch_data(VERSION_URL)
       local_version = payload["version"]
 
       return false if local_version.blank?

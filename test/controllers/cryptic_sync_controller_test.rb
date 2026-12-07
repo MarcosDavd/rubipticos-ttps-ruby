@@ -26,7 +26,9 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
     get admin_synchronizations_path
 
     assert_response :success
-    assert_select "input[type=url][name='setting[source_url]']"
+    assert_select "input[type=url][name='setting[source_url]']", count: 0
+    assert_includes response.body, Setting.current.source_url
+    assert_select "a[href=?]", edit_admin_settings_path, text: "Guardar URL"
   end
 
   test "admin can view a deprecated synchronization" do
@@ -39,22 +41,22 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
     assert_select ".badge", text: "Obsoleta"
   end
 
-  test "admin can update the catalog URL" do
+  test "admin can update the catalog URL in settings" do
     sign_in_as(users(:one))
     source_url = "https://ecorrons.github.io/cryptics-api/v1/cryptics_with_errors.json"
 
-    patch admin_synchronization_settings_path,
+    patch admin_settings_path,
           params: { setting: { source_url: source_url } }
 
-    assert_redirected_to admin_synchronizations_path
+    assert_redirected_to edit_admin_settings_path
     assert_equal source_url, Setting.current.source_url
   end
 
-  test "admin sees validation errors for an invalid catalog URL" do
+  test "admin sees validation errors for an invalid catalog URL in settings" do
     sign_in_as(users(:one))
     original_url = Setting.current.source_url
 
-    patch admin_synchronization_settings_path,
+    patch admin_settings_path,
           params: { setting: { source_url: "" } }
 
     assert_response :unprocessable_entity
@@ -62,10 +64,10 @@ class CrypticSyncControllerTest < ActionDispatch::IntegrationTest
     assert_equal original_url, Setting.current.source_url
   end
 
-  test "score editor cannot update the catalog URL" do
+  test "score editor cannot update the catalog URL in settings" do
     sign_in_as(users(:two))
 
-    patch admin_synchronization_settings_path,
+    patch admin_settings_path,
           params: { setting: { source_url: "https://example.test/catalog.json" } }
 
     assert_response :forbidden
