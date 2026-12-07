@@ -3,9 +3,6 @@
 <% if flash[:notice] %>
   <p style="color: green;"><%= flash[:notice] %></p>
 <% end %>
-<% if flash[:alert] %>
-  <p style="color: red;"><%= flash[:alert] %></p>
-<% end %>
 
 <%= form_with url: games_path, method: :post, local: true do %>
   <div>

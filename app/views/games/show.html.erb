@@ -8,7 +8,7 @@
 <% end %>
 
 <p>
-  <strong>Estado:</strong> <%= @game.status %> |
+  <strong>Estado:</strong> <%= @game.status_label %> |
   <strong>Dificultad:</strong> <%= @game.cryptic.difficulty&.name %> |
   <strong>Tiempo oficial (servidor):</strong> <span id="server-elapsed"><%= @elapsed_seconds %></span> s
 </p>
@@ -72,7 +72,7 @@
   <% else %>
     <hr>
     <h2>Resultado final</h2>
-    <p><strong>Estado final:</strong> <%= @game.status %></p>
+    <p><strong>Estado final:</strong> <%= @game.status_label %></p>
     <p><strong>Duración oficial:</strong> <%= @game.elapsed_seconds %> s</p>
     <p><strong>Puntos:</strong> <%= @game.points %></p>
     <p><strong>Respuesta:</strong> <%= @game.cryptic.answer %></p>
