@@ -30,7 +30,7 @@ STATUSES = {
     return open_game if open_game
 
     chosen_cryptic = available_cryptics_for(player: player, difficulty_code: difficulty_code).sample
-    # return nil unless chosen_cryptic
+     return nil unless chosen_cryptic
 
 
     create!(

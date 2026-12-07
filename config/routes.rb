@@ -7,6 +7,13 @@ Rails.application.routes.draw do
   resource :player, only: %i[new create edit update destroy show]
   resources :passwords, param: :token
 
+
+  resources :games do
+    collection do
+      get :play_now
+    end
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   namespace :admin do
     resources :users, only: %i[index new create edit update] do

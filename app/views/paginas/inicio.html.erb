@@ -18,7 +18,7 @@
       Tu racha actual: <strong><%= current_player.active_streak %></strong>
       <%= current_player.active_streak == 1 ? "día" : "días" %>.
     </p>
-    <%= link_to "Jugar", new_game_path, class: "btn btn-primary btn-lg px-5" %>
+    <%= link_to "Jugar", play_now_games_path, class: "btn btn-primary btn-lg px-5" %>
   <% else %>
     <%= link_to "Elegí tu nombre para empezar", new_player_path,
           class: "btn btn-primary btn-lg px-5" %>
