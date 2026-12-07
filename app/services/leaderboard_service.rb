@@ -31,10 +31,13 @@ class LeaderboardService
   private
 
   def player_metrics
+    reset_at = Setting.current.leaderboard_reset_at if points_tab?
+
     Player.includes(games: { cryptic: :difficulty }).to_a.each_with_object([]) do |player, metrics|
       next if player.blocked
 
       games = player.games.select { |game| game.status == Game::STATUSES[:won] }
+      games.select! { |game| game.finished_at && game.finished_at >= reset_at } if reset_at
       games.select! do |game|
         game.finished_at && week_range.cover?(game.finished_at)
       end if @tab == "weekly"
