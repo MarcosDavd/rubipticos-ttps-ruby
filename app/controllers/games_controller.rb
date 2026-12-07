@@ -1,5 +1,6 @@
 class GamesController < ApplicationController
-  before_action :set_current_player
+  allow_unauthenticated_access
+  before_action :require_player
   before_action :set_game, only: %i[show start hint answer surrender]
 
   # GET  Selección de dificultad ("facil", "medio", "avanzado")
@@ -81,18 +82,8 @@ class GamesController < ApplicationController
 
   private
 
-  # Reemplazar por la obtención del Player desde la cookie firmada / sesión
-  # Mientras tanto, toma el primer jugador de prueba si existe para poder navegar la vista
-  def set_current_player
-    @current_player = Player.first
-    unless @current_player
-      redirect_to new_game_path, alert: "No hay un jugador activo configurado para probar."
-    end
-  end
-
   def set_game
-    scope = @current_player ? Game.where(player_id: @current_player.id) : Game.all
-    @game = scope.find_by(id: params[:id])
+    @game = @current_player.games.find_by(id: params[:id])
 
     unless @game
       redirect_to new_game_path, alert: "Partida no encontrada."

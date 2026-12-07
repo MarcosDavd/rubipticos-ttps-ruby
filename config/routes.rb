@@ -7,7 +7,6 @@ Rails.application.routes.draw do
   resource :player, only: %i[new create edit update destroy show]
   resources :passwords, param: :token
 
-
   resources :games do
     collection do
       get :play_now

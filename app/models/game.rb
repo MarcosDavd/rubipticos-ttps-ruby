@@ -94,8 +94,8 @@ STATUSES = {
       now = Time.current
       official_seconds = [ (now - started_at).floor, 0 ].max
 
+      earned_points = calculate_points_hook(duration_seconds: official_seconds)
       self.class.transaction do
-        earned_points = calculate_points_hook(duration_seconds: official_seconds)
 
         update!(
           attempts_count: new_attempts,

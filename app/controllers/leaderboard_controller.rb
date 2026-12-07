@@ -1,4 +1,6 @@
 class LeaderboardController < ApplicationController
+  allow_unauthenticated_access
+
   def index
     requested_tab = params[:tab].presence || "historical"
     @tab = LeaderboardService::TABS.include?(requested_tab) ? requested_tab : "historical"
