@@ -15,6 +15,10 @@ module CrypticSync
       payload = fetch_data(@source_url)
       remote_version = payload.fetch("version")
 
+      unless validate_version?(remote_version)
+        raise "La versión del catálogo configurado esta desactualizada."
+      end
+
       # Valida si la version remota es la misma que la última sincronización.
       if unchanged_version?(remote_version)
         return Synchronization.create!(user: @user, version: remote_version, status: "unchanged")
@@ -52,6 +56,15 @@ module CrypticSync
       return payload["cripticos"] if payload.is_a?(Hash) && payload["cripticos"].is_a?(Array)
 
       raise "Formato JSON inesperado en el catálogo"
+    end
+
+    def validate_version?(remote_version)
+      payload = fetch_data(Setting::VERSION_URL)
+      local_version = payload["version"]
+
+      return false if local_version.blank?
+
+      local_version == remote_version
     end
 
     def unchanged_version?(remote_version)

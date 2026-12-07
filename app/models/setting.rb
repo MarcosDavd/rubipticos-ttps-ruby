@@ -6,4 +6,6 @@ class Setting < ApplicationRecord
     # Catálogo completo
     first_or_create!(source_url: "https://ecorrons.github.io/cryptics-api/v1/cryptics.json")
   end
+
+  VERSION_URL = "https://ecorrons.github.io/cryptics-api/v1/version.json"
 end
