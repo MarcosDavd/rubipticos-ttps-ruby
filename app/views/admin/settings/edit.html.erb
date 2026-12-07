@@ -26,7 +26,7 @@
           <%= form.url_field :source_url, required: true,
                 class: "form-control bg-dark text-light border-secondary #{'is-invalid' if @setting.errors[:source_url].any?}" %>
           <div class="form-text text-white-50">
-            Desde acá se descarga el catálogo al tocar «Sincronizar ahora».
+            Url de donde se descarga el catálogo de cripticos.
           </div>
         </div>
       </div>
@@ -37,8 +37,7 @@
           <%= form.text_area :welcome_text, rows: 5,
                 class: "form-control bg-dark text-light border-secondary" %>
           <div class="form-text text-white-50">
-            Se muestra en la página de inicio. Dejá una línea en blanco para separar párrafos.
-            Si queda vacío, se muestra el texto por defecto.
+            Mensaje de bienvenida de la pagina.
           </div>
         </div>
       </div>
