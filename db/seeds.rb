@@ -9,4 +9,3 @@ if Rails.env.development?
   StatsDemoSeedProvisioner.call
   LeaderboardDemoSeedProvisioner.call
 end
-
