@@ -3,12 +3,12 @@ class GamesController < ApplicationController
   before_action :require_player
   before_action :set_game, only: %i[show start hint answer surrender]
 
-  # GET  Selección de dificultad ("facil", "medio", "avanzado")
+  # Selección de dificultad ("facil", "medio", "avanzado")
   def new
     @difficulties = Difficulty.order(:id)
   end
 
-  # POST  Asigna un críptico activo no jugado al azar (o retoma partida abierta)
+  #  Asigna un críptico activo no jugado al azar (o retoma partida abierta)
   def create
     difficulty_code = params[:difficulty_code].presence
     @game = Game.find_or_assign_for(player: @current_player, difficulty_code: difficulty_code)
@@ -78,6 +78,34 @@ class GamesController < ApplicationController
     else
       redirect_to new_game_path, alert: "No hay crípticos disponibles para jugar."
     end
+  end
+
+  # Asigna o retoma el críptico determinístico del día con daily: true
+  def daily
+    daily_cryptic = DailyCrypticSelector.select_for(Cryptic.all, date: Date.current)
+    return redirect_to(new_game_path, alert: "No hay crípticos del día disponibles.") unless daily_cryptic
+    return redirect_to(new_player_path, alert: "Elegí tu nombre para jugar.") unless current_player
+
+    @game = Game.find_by(player_id: current_player.id, cryptic_id: daily_cryptic.id)
+
+    if @game
+      @game.update!(daily: true) if @game.respond_to?(:daily=) && !@game.finished? && !@game.daily?
+    else
+      @game = Game.create!(
+        player: current_player,
+        cryptic: daily_cryptic,
+        status: Game::STATUSES[:pending],
+        attempts_count: 0,
+        hints_used: 0,
+        points: 0,
+        daily: true
+      )
+    end
+
+    redirect_to game_path(@game)
+  rescue ActiveRecord::RecordInvalid, ActiveRecord::StatementInvalid => e
+    Rails.logger.error("[GamesController#daily] Error creando partida diaria: #{e.class} - #{e.message}")
+    redirect_to new_game_path, alert: "No se pudo iniciar la partida diaria: #{e.message}"
   end
 
   private
