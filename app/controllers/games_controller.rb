@@ -25,7 +25,7 @@ class GamesController < ApplicationController
     @elapsed_seconds = @game.elapsed_seconds
     @remaining_attempts = @game.remaining_attempts
     @revealed_hints = build_revealed_hints(@game)
-    @share_text = @game.finished? ? WhatsappShareFormatter.format(@game) : nil
+    @share_text = @game.finished? ? WhatsappShareFormatter.format(@game, play_url: root_url) : nil
   end
 
   # Al presionar "Jugar", arranca el cronómetro en el servidor
