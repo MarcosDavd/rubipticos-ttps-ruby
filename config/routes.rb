@@ -43,9 +43,6 @@ Rails.application.routes.draw do
   end
 
   scope path: "admin", as: "admin" do
-    patch "synchronizations/settings",
-          to: "cryptic_sync#update_settings",
-          as: :synchronization_settings
     resources :synchronizations,
               controller: "cryptic_sync",
               only: %i[index show create]

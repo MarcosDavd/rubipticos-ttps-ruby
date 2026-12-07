@@ -6,17 +6,6 @@ class CrypticSyncController < ApplicationController
     load_synchronization_index
   end
 
-  def update_settings
-    @settings = Setting.current
-
-    if @settings.update(settings_params)
-      redirect_to admin_synchronizations_path, notice: "URL del catálogo actualizada."
-    else
-      load_synchronization_index
-      render :index, status: :unprocessable_entity
-    end
-  end
-
   def show
     @synchronization = Synchronization.find(params[:id])
   end
@@ -43,7 +32,4 @@ class CrypticSyncController < ApplicationController
     @last_sync = @synchronizations.first
   end
 
-  def settings_params
-    params.require(:setting).permit(:source_url)
-  end
 end
