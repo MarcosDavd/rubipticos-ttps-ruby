@@ -3,9 +3,8 @@ Rails.application.routes.draw do
   get "como-se-juega", to: "paginas#como_se_juega", as: :como_se_juega
   get "home", to: "home#index", as: :home
   get "tabla-de-posiciones", to: "leaderboard#index", as: :leaderboard
-  resource :session
+  resource :session, only: %i[new create destroy]
   resource :player, only: %i[new create edit update destroy show]
-  resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   namespace :admin do
     resources :users, only: %i[index new create edit update] do
