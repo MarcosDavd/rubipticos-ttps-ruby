@@ -3,12 +3,12 @@ class GamesController < ApplicationController
   before_action :require_player
   before_action :set_game, only: %i[show start hint answer surrender]
 
-  # GET /games/new -> Selección de dificultad ("facil", "medio", "avanzado")
+  # GET  Selección de dificultad ("facil", "medio", "avanzado")
   def new
     @difficulties = Difficulty.order(:id)
   end
 
-  # POST /games -> Asigna un críptico activo no jugado al azar (o retoma partida abierta)
+  # POST  Asigna un críptico activo no jugado al azar (o retoma partida abierta)
   def create
     difficulty_code = params[:difficulty_code].presence
     @game = Game.find_or_assign_for(player: @current_player, difficulty_code: difficulty_code)
@@ -20,7 +20,7 @@ class GamesController < ApplicationController
     end
   end
 
-  # GET /games/:id -> Muestra la partida, tiempo oficial del servidor, pistas reveladas y resultado
+  # GET Muestra la partida, tiempo oficial del servidor, pistas reveladas y resultado
   def show
     @elapsed_seconds = @game.elapsed_seconds
     @remaining_attempts = @game.remaining_attempts
@@ -28,7 +28,7 @@ class GamesController < ApplicationController
     @share_text = @game.finished? ? WhatsappShareFormatter.format(@game) : nil
   end
 
-  # PATCH /games/:id/start -> Al presionar "Jugar", arranca el cronómetro en el servidor
+  # Al presionar "Jugar", arranca el cronómetro en el servidor
   def start
     if @game.start!
       redirect_to game_path(@game), notice: "¡Partida iniciada! El cronómetro ya está corriendo."
@@ -37,7 +37,7 @@ class GamesController < ApplicationController
     end
   end
 
-  # POST /games/:id/hint -> Pide la siguiente pista escalonada (1 a 4) en orden
+  # Pide la siguiente pista escalonada (1 a 4) en orden
   def hint
     result = @game.request_hint!
 
@@ -48,7 +48,7 @@ class GamesController < ApplicationController
     end
   end
 
-  # POST /games/:id/answer -> Envía un intento (hasta 5 en total) validado en el servidor
+  # Envía un intento (hasta 5 en total) validado en el servidor
   def answer
     result = @game.submit_answer!(params[:answer])
 
@@ -59,7 +59,7 @@ class GamesController < ApplicationController
     end
   end
 
-  # PATCH /games/:id/surrender -> Se rinde: 0 puntos y revela respuesta y explicación
+  # Se rinde: 0 puntos y revela respuesta y explicación
   def surrender
     result = @game.surrender!
 
@@ -67,6 +67,16 @@ class GamesController < ApplicationController
       redirect_to game_path(@game), alert: result[:message]
     else
       redirect_to game_path(@game), alert: result[:message]
+    end
+  end
+
+  def play_now
+    @game = Game.find_or_assign_for(player: @current_player)
+
+    if @game
+      redirect_to game_path(@game)
+    else
+      redirect_to new_game_path, alert: "No hay crípticos disponibles para jugar."
     end
   end
 
