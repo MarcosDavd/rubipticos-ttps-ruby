@@ -7,9 +7,16 @@ Rails.application.routes.draw do
   resource :player, only: %i[new create edit update destroy show]
   resources :passwords, param: :token
 
-  resources :games do
+  resources :games, only: %i[new create show] do
     collection do
       get :play_now
+      get :daily
+    end
+    member do
+      patch :start
+      post :hint
+      post :answer
+      patch :surrender
     end
   end
 
@@ -50,16 +57,6 @@ Rails.application.routes.draw do
   end
 
   resources :stats, only: %i[index]
-
-  resources :games, only: %i[new create show] do
-    member do
-      patch :start
-      post :hint
-      post :answer
-      patch :surrender
-    end
-  end
-
 
   # resources :synchronizations, controller: "cryptic_sync", only: %i[index show create]
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
