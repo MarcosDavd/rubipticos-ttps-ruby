@@ -103,3 +103,10 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 - Las reglas de validación se aplican en el modelo, de modo que se comprueban al guardar un críptico, independientemente de cómo se haya ingresado.
 - La enumeración debe coincidir con la cantidad de letras de la respuesta, y los fragmentos declarados deben aparecer en el enunciado.
 - Cada tipo de críptico tiene reglas propias: por ejemplo, la doble definición requiere dos definiciones; el anagrama debe formar la respuesta con las letras del material; y los crípticos ocultos, de iniciales y de finales deben cumplir sus respectivas reglas.
+
+## Tecnologias usadas
+`ruby 3.3.5`
+`Rails 8.1.4`
+`Nodejs v22.23.1`
+`yarn 1.22.22`
+`sqlite 3.51.2`
