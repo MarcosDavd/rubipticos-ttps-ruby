@@ -90,3 +90,16 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 
 * La sesión de usuario proporciona autenticación y autorización para funciones administrativas.
 * El jugador no necesita un mecanismo de acceso de sesiones para utilizar el sistema por lo que se usan cookies para gestionar a los mismos.
+
+
+  ### Gestión de usu
+
+- Las cuentas se desactivan en lugar de eliminarse, para conservar su información. Un administrador puede volver a activarlas.
+- Para evitar perder el acceso administrativo al sistema, no se permite desactivar la propia cuenta ni desactivar al último administrador activo.
+- Los correos se normalizan —se eliminan espacios y se convierten a minúsculas— y deben ser únicos. Las contraseñas deben tener al menos 6 caracteres.
+
+### Validación de crípticos
+
+- Las reglas de validación se aplican en el modelo, de modo que se comprueban al guardar un críptico, independientemente de cómo se haya ingresado.
+- La enumeración debe coincidir con la cantidad de letras de la respuesta, y los fragmentos declarados deben aparecer en el enunciado.
+- Cada tipo de críptico tiene reglas propias: por ejemplo, la doble definición requiere dos definiciones; el anagrama debe formar la respuesta con las letras del material; y los crípticos ocultos, de iniciales y de finales deben cumplir sus respectivas reglas.
