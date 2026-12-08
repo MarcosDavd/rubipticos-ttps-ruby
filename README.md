@@ -92,7 +92,7 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 * El jugador no necesita un mecanismo de acceso de sesiones para utilizar el sistema por lo que se usan cookies para gestionar a los mismos.
 
 
-  ### Gestión de usu
+  ### Gestión de usurio
 
 - Las cuentas se desactivan en lugar de eliminarse, para conservar su información. Un administrador puede volver a activarlas.
 - Para evitar perder el acceso administrativo al sistema, no se permite desactivar la propia cuenta ni desactivar al último administrador activo.
@@ -122,3 +122,10 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 - Todos los gráficos tienen filtro de fecha desde hasta.
 - El útlimo gráfico posee un filtro por Jugador.
 - Gráfico consultar cuantas jugadores se registraron, los tres crípticos más jugados y porcentaje de los crípticos resueltos de un jugador de todos los crípticos activos.
+
+## Tecnologias usadas
+`ruby 3.3.5`
+`Rails 8.1.4`
+`Nodejs v22.23.1`
+`yarn 1.22.22`
+`sqlite 3.51.2`
