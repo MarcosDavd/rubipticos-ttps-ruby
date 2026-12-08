@@ -103,3 +103,22 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 - Las reglas de validación se aplican en el modelo, de modo que se comprueban al guardar un críptico, independientemente de cómo se haya ingresado.
 - La enumeración debe coincidir con la cantidad de letras de la respuesta, y los fragmentos declarados deben aparecer en el enunciado.
 - Cada tipo de críptico tiene reglas propias: por ejemplo, la doble definición requiere dos definiciones; el anagrama debe formar la respuesta con las letras del material; y los crípticos ocultos, de iniciales y de finales deben cumplir sus respectivas reglas.
+
+### Sincronización de Crípticos
+
+- Módulo solo disponible para administradores.
+- Al levantar la aplicación y realizar en consola `bin/rails db:seed` el seed hecho para los cripticos llama a la función de sincronizar cripticos asociada a la API de la cátedra. 
+-  La URL para sincronizar se puede cambiar pero por defecto esta la de la cátedra.
+- Al sincronizar se válida que la versión que viene de la API sea la que está vigente de `/v1/version.json`. 
+- Si la versión es vigente luego se validan los cripticos uno por uno para que cumplan las validaciones especificadas anteriormente.
+- Los crípticos antiguos se desactivan.
+- Los que siguen apareciendo se actualizan.
+- Si no existen se crean.
+
+### Estadísticas
+
+- Módulo solo disponible para administradores.
+- Se realizaron tres gráficos a modo de estadistica.
+- Todos los gráficos tienen filtro de fecha desde hasta.
+- El útlimo gráfico posee un filtro por Jugador.
+- Gráfico consultar cuantas jugadores se registraron, los tres crípticos más jugados y porcentaje de los crípticos resueltos de un jugador de todos los crípticos activos.
