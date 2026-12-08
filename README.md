@@ -92,7 +92,7 @@ Se decidió mantener separados ambos mecanismos porque representan necesidades d
 * El jugador no necesita un mecanismo de acceso de sesiones para utilizar el sistema por lo que se usan cookies para gestionar a los mismos.
 
 
-  ### Gestión de usu
+  ### Gestión de usurio
 
 - Las cuentas se desactivan en lugar de eliminarse, para conservar su información. Un administrador puede volver a activarlas.
 - Para evitar perder el acceso administrativo al sistema, no se permite desactivar la propia cuenta ni desactivar al último administrador activo.
