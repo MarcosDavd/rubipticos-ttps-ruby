@@ -11,6 +11,11 @@ class GamesController < ApplicationController
   #  Asigna un críptico activo no jugado al azar (o retoma partida abierta)
   def create
     difficulty_code = params[:difficulty_code].presence
+    unless Difficulty.exists?(code: difficulty_code)
+      redirect_to new_game_path, alert: "Elegí una dificultad válida."
+      return
+    end
+
     @game = Game.find_or_assign_for(player: @current_player, difficulty_code: difficulty_code)
 
     if @game

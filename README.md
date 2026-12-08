@@ -69,3 +69,17 @@ En una base local nueva, ejecuta bin/rails db:setup para crear el administrador.
 - Catálogo de crípticos: `/admin/cryptics` (solo administradores; búsqueda, filtros y activar/desactivar).
 - Sincronización del catálogo: `/admin/synchronizations` (solo administradores)
 - Estadisticas `/admin/stats` (solo administradores) 
+
+## Decisiones de diseño 
+### sesiones de usuarios y jugadores
+
+La aplicación cuenta con dos tipos de participantes: usuarios para gestion del sistema(admin o editor) y jugadores.
+
+Los administradores y editores utilizan una sesión asociada a su cuenta, ingresan mediante correo y contraseña. Gestionan usuario y jugadores ademas de las configuraciones del sistema.
+
+Los jugadores no necesitan iniciar sesión con usuario y contraseña. Al elegir un nombre, la aplicación lo registra y conserva sus partidas y estadísticas.
+
+Se decidió mantener separados ambos mecanismos porque representan necesidades distintas:
+
+* La sesión de usuario proporciona autenticación y autorización para funciones administrativas.
+* El jugador no necesita un mecanismo de acceso de sesiones para utilizar el sistema por lo que se usan cookies para gestionar a los mismos.

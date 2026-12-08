@@ -13,11 +13,16 @@
           <% if @difficulties.present? %>
             <%= select_tag :difficulty_code,
               options_from_collection_for_select(@difficulties, :code, :name),
-              include_blank: "Cualquiera",
+              include_blank: "Elegí una dificultad",
+              required: true,
+              autocomplete: "off",
               class: "form-select" %>
           <% else %>
             <%= select_tag :difficulty_code,
               options_for_select([["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]]),
+              include_blank: "Elegí una dificultad",
+              required: true,
+              autocomplete: "off",
               class: "form-select" %>
           <% end %>
           <div class="form-text">Cada críptico se puede jugar una sola vez.</div>
