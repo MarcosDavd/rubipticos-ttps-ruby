@@ -6,10 +6,10 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 42,
       days_since_played: 0,
       solves: [
-        { source_id: "seed-cryptic-001", duration_seconds: 35, hints_used: 0, days_ago: 0 },
-        { source_id: "seed-cryptic-003", duration_seconds: 120, hints_used: 1, days_ago: 1 },
-        { source_id: "seed-cryptic-004", duration_seconds: 210, hints_used: 3, days_ago: 3 },
-        { source_id: "seed-cryptic-005", duration_seconds: 75, hints_used: 0, days_ago: 12 }
+        { source_id: "cr-001", duration_seconds: 35, hints_used: 0, days_ago: 0 },
+        { source_id: "cr-003", duration_seconds: 120, hints_used: 1, days_ago: 1 },
+        { source_id: "cr-004", duration_seconds: 210, hints_used: 3, days_ago: 3 },
+        { source_id: "cr-005", duration_seconds: 75, hints_used: 0, days_ago: 12 }
       ]
     },
     {
@@ -18,9 +18,9 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 20,
       days_since_played: 0,
       solves: [
-        { source_id: "seed-cryptic-002", duration_seconds: 55, hints_used: 0, days_ago: 0 },
-        { source_id: "seed-cryptic-006", duration_seconds: 180, hints_used: 2, days_ago: 2 },
-        { source_id: "seed-cryptic-007", duration_seconds: 90, hints_used: 1, days_ago: 8 }
+        { source_id: "cr-002", duration_seconds: 55, hints_used: 0, days_ago: 0 },
+        { source_id: "cr-006", duration_seconds: 180, hints_used: 2, days_ago: 2 },
+        { source_id: "cr-007", duration_seconds: 90, hints_used: 1, days_ago: 8 }
       ]
     },
     {
@@ -29,8 +29,8 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 11,
       days_since_played: 0,
       solves: [
-        { source_id: "seed-cryptic-001", duration_seconds: 50, hints_used: 1, days_ago: 0 },
-        { source_id: "seed-cryptic-008", duration_seconds: 145, hints_used: 2, days_ago: 4 }
+        { source_id: "cr-001", duration_seconds: 50, hints_used: 1, days_ago: 0 },
+        { source_id: "cr-008", duration_seconds: 145, hints_used: 2, days_ago: 4 }
       ]
     },
     {
@@ -39,8 +39,8 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 6,
       days_since_played: 0,
       solves: [
-        { source_id: "seed-cryptic-002", duration_seconds: 80, hints_used: 1, days_ago: 0 },
-        { source_id: "seed-cryptic-009", duration_seconds: 160, hints_used: 3, days_ago: 5 }
+        { source_id: "cr-002", duration_seconds: 80, hints_used: 1, days_ago: 0 },
+        { source_id: "cr-009", duration_seconds: 160, hints_used: 3, days_ago: 5 }
       ]
     },
     {
@@ -49,9 +49,9 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 31,
       days_since_played: 2,
       solves: [
-        { source_id: "seed-cryptic-003", duration_seconds: 100, hints_used: 0, days_ago: 2 },
-        { source_id: "seed-cryptic-006", duration_seconds: 220, hints_used: 3, days_ago: 10 },
-        { source_id: "seed-cryptic-010", duration_seconds: 140, hints_used: 1, days_ago: 24 }
+        { source_id: "cr-003", duration_seconds: 100, hints_used: 0, days_ago: 2 },
+        { source_id: "cr-006", duration_seconds: 220, hints_used: 3, days_ago: 10 },
+        { source_id: "cr-010", duration_seconds: 140, hints_used: 1, days_ago: 24 }
       ]
     },
     {
@@ -60,7 +60,7 @@ class LeaderboardDemoSeedProvisioner
       best_streak: 2,
       days_since_played: 0,
       solves: [
-        { source_id: "seed-cryptic-003", duration_seconds: 165, hints_used: 4, days_ago: 0 }
+        { source_id: "cr-003", duration_seconds: 165, hints_used: 4, days_ago: 0 }
       ]
     },
     {
@@ -70,7 +70,7 @@ class LeaderboardDemoSeedProvisioner
       days_since_played: 0,
       blocked: true,
       solves: [
-        { source_id: "seed-cryptic-004", duration_seconds: 30, hints_used: 0, days_ago: 0 }
+        { source_id: "cr-004", duration_seconds: 30, hints_used: 0, days_ago: 0 }
       ]
     }
   ].freeze

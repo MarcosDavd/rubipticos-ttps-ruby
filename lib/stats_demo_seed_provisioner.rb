@@ -3,88 +3,35 @@ require "securerandom"
 class StatsDemoSeedProvisioner
   USER_MONTHS_AGO = [3, 2, 1, 0].freeze
   PLAYER_NAMES = ["Stats Ana", "Stats Bruno", "Stats Carla", "Stats Diego"].freeze
-  EXTRA_CRYPTICS = [
-    {
-      source_id: "seed-cryptic-004",
-      clue: "Estrella y luz del día",
-      enumeration: "(3)",
-      answer: "SOL",
-      definitions: ["Estrella", "luz del día"]
-    },
-    {
-      source_id: "seed-cryptic-005",
-      clue: "Masa de agua salada y extensión oceánica",
-      enumeration: "(3)",
-      answer: "MAR",
-      definitions: ["Masa de agua salada", "extensión oceánica"]
-    },
-    {
-      source_id: "seed-cryptic-006",
-      clue: "Felino doméstico y herramienta para elevar un auto",
-      enumeration: "(4)",
-      answer: "GATO",
-      definitions: ["Felino doméstico", "herramienta para elevar un auto"]
-    },
-    {
-      source_id: "seed-cryptic-007",
-      clue: "Instrumento para abrir y herramienta inglesa",
-      enumeration: "(5)",
-      answer: "LLAVE",
-      definitions: ["Instrumento para abrir", "herramienta inglesa"]
-    },
-    {
-      source_id: "seed-cryptic-008",
-      clue: "Mensaje escrito y naipe de la baraja",
-      enumeration: "(5)",
-      answer: "CARTA",
-      definitions: ["Mensaje escrito", "naipe de la baraja"]
-    },
-    {
-      source_id: "seed-cryptic-009",
-      clue: "Ser vegetal y nivel de un edificio",
-      enumeration: "(6)",
-      answer: "PLANTA",
-      definitions: ["Ser vegetal", "nivel de un edificio"]
-    },
-    {
-      source_id: "seed-cryptic-010",
-      clue: "Ciudad principal y dinero disponible",
-      enumeration: "(7)",
-      answer: "CAPITAL",
-      definitions: ["Ciudad principal", "dinero disponible"]
-    }
-  ].freeze
-
   PLAYER_SOLVES = {
     "Stats Ana" => {
-      "seed-cryptic-001" => 75,
-      "seed-cryptic-002" => 62,
-      "seed-cryptic-003" => 50,
-      "seed-cryptic-004" => 43,
-      "seed-cryptic-005" => 36,
-      "seed-cryptic-006" => 29,
-      "seed-cryptic-007" => 22,
-      "seed-cryptic-008" => 15,
-      "seed-cryptic-009" => 8,
-      "seed-cryptic-010" => 2
+      "cr-001" => 75,
+      "cr-002" => 62,
+      "cr-003" => 50,
+      "cr-004" => 43,
+      "cr-005" => 36,
+      "cr-006" => 29,
+      "cr-007" => 22,
+      "cr-008" => 15,
+      "cr-009" => 8,
+      "cr-010" => 2
     },
     "Stats Bruno" => {
-      "seed-cryptic-001" => 45,
-      "seed-cryptic-002" => 35
+      "cr-001" => 45,
+      "cr-002" => 35
     },
     "Stats Carla" => {
-      "seed-cryptic-001" => 30,
-      "seed-cryptic-002" => 20,
-      "seed-cryptic-003" => 10
+      "cr-001" => 30,
+      "cr-002" => 20,
+      "cr-003" => 10
     },
     "Stats Diego" => {
-      "seed-cryptic-001" => 5
+      "cr-001" => 5
     }
   }.freeze
 
   def self.call
     seed_users
-    seed_extra_cryptics
     players = seed_players
     seed_solved_games(players)
     seed_in_progress_game(players)
@@ -101,25 +48,6 @@ class StatsDemoSeedProvisioner
     end
   end
   private_class_method :seed_users
-
-  def self.seed_extra_cryptics
-    EXTRA_CRYPTICS.each do |attributes|
-      cryptic = Cryptic.find_or_initialize_by(source_id: attributes.fetch(:source_id))
-      cryptic.assign_attributes(
-        attributes.except(:source_id).merge(
-          cryptic_type: CrypticType.find_by!(code: "doble_definicion"),
-          difficulty: Difficulty.find_by!(code: "medio"),
-          indicators: [],
-          material: [],
-          active: true,
-          author: "Seed de estadísticas",
-          explanation: "Críptico de doble definición para datos de demostración."
-        )
-      )
-      cryptic.save!
-    end
-  end
-  private_class_method :seed_extra_cryptics
 
   def self.seed_players
     players = {}
@@ -160,7 +88,7 @@ class StatsDemoSeedProvisioner
 
   def self.seed_in_progress_game(players)
     player = players.fetch("Stats Diego")
-    cryptic = Cryptic.find_by!(source_id: "seed-cryptic-003")
+    cryptic = Cryptic.find_by!(source_id: "cr-003")
     game = Game.find_or_initialize_by(player: player, cryptic: cryptic)
     game.assign_attributes(
       status: Game::STATUSES[:in_progress],
