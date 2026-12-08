@@ -20,8 +20,6 @@ class CrypticSyncController < ApplicationController
       redirect_to admin_synchronization_path(@synchronization), notice: "No se encontraron cambios en el catálogo."
     when "failed"
       redirect_to admin_synchronization_path(@synchronization), alert: "La sincronización falló. Por favor, revisa los registros para más detalles."
-    when "deprecated"
-      redirect_to admin_synchronizations_path, alert: "El catálogo configurado no contiene la versión vigente."
     end
   end
 

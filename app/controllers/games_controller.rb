@@ -94,7 +94,12 @@ class GamesController < ApplicationController
     @game = Game.find_by(player_id: current_player.id, cryptic_id: daily_cryptic.id)
 
     if @game
-      @game.update!(daily: true) if @game.respond_to?(:daily=) && !@game.finished? && !@game.daily?
+      if @game.finished? && !@game.daily?
+        return redirect_to game_path(@game),
+                           alert: "Ya resolviste este críptico en una partida anterior."
+      end
+
+      @game.update!(daily: true) unless @game.daily?
     else
       @game = Game.create!(
         player: current_player,

@@ -29,6 +29,13 @@ bin/setup
 Instala las gemas de Ruby y las dependencias de JavaScript, prepara la base de datos y arranca la aplicación.
 El proyecto queda en http://localhost:3000
 
+En desarrollo, `db:setup` sincroniza el catálogo desde la API oficial. Se necesita conexión a internet; si la API no está disponible o devuelve un catálogo inválido, el seed informa el error y no inventa crípticos locales.
+Los seeds de demostración de estadísticas y tabla de posiciones son opcionales y usan IDs del catálogo sincronizado. Se pueden cargar con:
+
+```bash
+bin/rails runner "StatsDemoSeedProvisioner.call; LeaderboardDemoSeedProvisioner.call"
+```
+
 ## Comandos utiles de git
 ```bash
  - git branch nombre-rama //crea una nueva rama

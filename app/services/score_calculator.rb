@@ -16,8 +16,9 @@ class ScoreCalculator
   end
 
   def call
-    points= base * time_factor * hints_factor* streak_factor
-    [ points.round, MIN_POINTS ].max
+    points = base * time_factor * hints_factor * streak_factor
+    points = [ points.round, MIN_POINTS ].max
+    @game.daily? ? points * 2 : points
   end
 
   private

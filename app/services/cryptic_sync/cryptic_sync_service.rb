@@ -23,14 +23,16 @@ module CrypticSync
 
       # Valida si la version remota es la misma que la última sincronización.
       if unchanged_version?(remote_version)
+        Cryptic.where(active: true).update_all(daily_eligible: true)
         return Synchronization.create!(user: @user, version: remote_version, status: "unchanged")
       end
 
       items = extract_items(payload)
 
       stats = process_items(items)
+      raise "El catálogo no contiene crípticos válidos." if stats[:seen_source_ids].empty?
 
-      deactivated = deactivate_missing(stats[:seen_source_ids])
+      deactivated = deactivate_missing(stats[:received_source_ids])
 
       Synchronization.create!(
         user: @user,
@@ -116,7 +118,13 @@ module CrypticSync
         end
       end
 
-      { created: created, updated: updated, rejected: rejected, seen_source_ids: seen_source_ids }
+      {
+        created: created,
+        updated: updated,
+        rejected: rejected,
+        seen_source_ids: seen_source_ids,
+        received_source_ids: received_source_ids
+      }
     end
 
     def assign_attributes_from_api(cryptic, raw)
@@ -134,7 +142,8 @@ module CrypticSync
         difficulty: difficulty,
         hint: raw["ayuda"],
         explanation: raw["explicacion"],
-        author: raw["autor"]
+        author: raw["autor"],
+        daily_eligible: true
       )
     end
 
